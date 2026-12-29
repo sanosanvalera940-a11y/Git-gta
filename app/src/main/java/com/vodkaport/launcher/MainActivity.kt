@@ -4,10 +4,8 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.datasource.AssetDataSource
-import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import android.os.Bundle
@@ -103,8 +101,6 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
     }
 }
 
-private const val VODKA_INTRO_ASSET = "startup.mp4"
-
 @Composable
 private fun IntroPlayer(onFinished: () -> Unit) {
     val context = LocalContext.current
@@ -117,11 +113,8 @@ private fun IntroPlayer(onFinished: () -> Unit) {
         ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_OFF
             volume = 1f
-            val mediaItem = MediaItem.fromUri(Uri.parse("asset:///$VODKA_INTRO_ASSET"))
-            val mediaSource = ProgressiveMediaSource.Factory(
-                DataSource.Factory { AssetDataSource(context) }
-            ).createMediaSource(mediaItem)
-            setMediaSource(mediaSource)
+            val mediaItem = MediaItem.fromUri(RawResourceDataSource.buildRawResourceUri(R.raw.intro))
+            setMediaItem(mediaItem)
             prepare()
         }
     }
