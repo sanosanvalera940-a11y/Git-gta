@@ -15,8 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify bundled startup video
         run: |
-          test -s app/src/main/assets/startup.mp4 || {
-            echo "::error::Missing app/src/main/assets/startup.mp4. Upload the supplied MP4 to this exact path."
+          test -s app/src/main/res/raw/intro.mp4 || {
+            echo "::error::Missing app/src/main/res/raw/intro.mp4. The bundled startup video must be committed at this exact path."
             exit 1
           }
       - uses: actions/setup-java@v4
