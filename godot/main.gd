@@ -423,7 +423,7 @@ func _build_stage() -> void:
 			var child_npc := _add_npc("Tommy", Vector3(-1.2, 0, -7.5), Color(0.78, 0.56, 0.36))
 			child_npc.scale = Vector3(0.58, 0.58, 0.58)
 			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
-			goal = Vector3(0, 0, -8.2)
+			goal = Vector3(0, 0, -7.2)
 			player.position = Vector3(0, 0.1, 8)
 		_:
 			goal = Vector3.ZERO
