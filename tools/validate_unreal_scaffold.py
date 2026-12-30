@@ -64,6 +64,16 @@ engine_ini = (project / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
 input_ini = (project / "Config/DefaultInput.ini").read_text(encoding="utf-8")
 if "bBuildForArm64=True" not in engine_ini:
     fail("Android ARM64 packaging is not enabled")
+cinematic_cpp = (project / "Source/VODKAPort/Private/VPCinematicDirector.cpp").read_text(encoding="utf-8")
+game_mode_cpp = (project / "Source/VODKAPort/Private/VPGameMode.cpp").read_text(encoding="utf-8")
+menu_cpp = (project / "Source/VODKAPort/Private/VPMainMenuWidget.cpp").read_text(encoding="utf-8")
+if "BeginIntro(NewPlayer)" not in game_mode_cpp or "ShowMainMenu(Player)" not in cinematic_cpp:
+    fail("Launch intro cinematic is not wired to the main menu")
+if "BeginPrologue(PC)" not in menu_cpp or "StartMission(FName(TEXT(\"PROLOGUE\")))" not in cinematic_cpp:
+    fail("Lucia Prologue cinematic is not wired before mission start")
+if "IntroShotTwo" not in cinematic_cpp or "PrologueShotThree" not in cinematic_cpp:
+    fail("Expected cinematic camera shot sequence is missing")
+
 if 'AxisName="MoveForward"' not in input_ini or 'AxisName="Turn"' not in input_ini:
     fail("Basic movement/camera input mappings are missing")
 
