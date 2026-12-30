@@ -33,3 +33,12 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Important
 The Play action launches a separately installed compatible Android application by package name. It does not launch GTA VI. An official or technically compatible Android game build would be required to run the original GTA VI on Android.
+
+
+## Godot 3D mission work-in-progress
+
+A separate Godot 4.8 project is being developed in `godot/`. It contains an original third-person 3D scene foundation, generated placeholder geometry/NPCs, a touch movement stick, right-side camera look, sprint/interact/jump/context actions, and Android gamepad input mappings. The first implementation models the Prologue's broad playable beats with original resources.
+
+The Godot build is currently a **separate game APK** (`com.vodkaport.game3d`), while the Kotlin launcher remains the app that plays `intro.mp4`. Install both APKs to use the launcher's Play action to open the 3D game. This is an interim architecture; it is not yet a single combined APK. The Godot project still requires a successful CI export and on-device gameplay validation before it can be called playable/complete.
+
+Research notes and source limitations: [`godot/RESEARCH.md`](godot/RESEARCH.md).
