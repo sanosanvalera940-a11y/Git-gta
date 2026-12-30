@@ -24,6 +24,10 @@ var stick: Control
 var police: Node3D
 var police_active := false
 var ending_triggered := false
+var in_vehicle := false
+var accelerate_touch := false
+var car: CharacterBody3D
+var collect_button: Button
 var walk_phase := 0.0
 var objective_text := [
 	"Поговори хотя бы с одной сокамерницей.",
@@ -31,7 +35,7 @@ var objective_text := [
 	"Наведи L2 на кассира и нажми □, чтобы потребовать деньги.",
 	"Забери деньги со стойки кнопкой △.",
 	"Сбрось захват: нажми □ три раза.",
-	"Уйди от полиции через переулок к точке выхода.",
+	"Уйди от полиции через переулок пешком или сядь в машину кнопкой △ и доберись до выхода.",
 	"Вернись к кофейне. При приближении срабатывает сюжетный арест.",
 	"ПРОЛОГ ЗАВЕРШЁН"
 ]
@@ -58,11 +62,42 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("interact"):
 		if stage == 5 or stage == 6:
-			_jump()
+			if in_vehicle:
+				_exit_vehicle()
+			else:
+				_jump()
 		else:
 			_interact()
 	if Input.is_action_just_pressed("jump"):
 		_jump()
+
+	if in_vehicle:
+		_drive_vehicle(delta)
+	else:
+		_move_player(delta)
+
+	var look_axis := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	camera_pivot.rotation.y -= look_axis.x * delta * 2.4
+	camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_axis.y * delta * 1.8, -0.75, 0.18)
+	if look_delta.length() > 0.0:
+		camera_pivot.rotation.y -= look_delta.x * 0.006
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_delta.y * 0.006, -0.75, 0.18)
+		look_delta = Vector2.ZERO
+
+	if stage == 5 and not ending_triggered and _near_goal():
+		ending_triggered = true
+		_return_to_counselor()
+	if stage == 6 and not ending_triggered and _near_goal():
+		ending_triggered = true
+		_finish_prologue()
+	if police_active and is_instance_valid(police) and stage == 5:
+		var to_player: Vector3 = player.global_position - police.global_position
+		to_player.y = 0.0
+		if to_player.length() > 1.2:
+			police.global_position += to_player.normalized() * delta * 2.25
+			police.look_at(Vector3(player.global_position.x, police.global_position.y, player.global_position.z), Vector3.UP)
+
+func _move_player(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if move_touch.length() > 0.08:
 		input_vector = move_touch
@@ -90,26 +125,45 @@ func _process(delta: float) -> void:
 		player.velocity.y = 0.0
 	player.move_and_slide()
 
-	var look_axis := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-	camera_pivot.rotation.y -= look_axis.x * delta * 2.4
-	camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_axis.y * delta * 1.8, -0.75, 0.18)
-	if look_delta.length() > 0.0:
-		camera_pivot.rotation.y -= look_delta.x * 0.006
-		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_delta.y * 0.006, -0.75, 0.18)
-		look_delta = Vector2.ZERO
+func _drive_vehicle(delta: float) -> void:
+	if not is_instance_valid(car):
+		in_vehicle = false
+		return
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if move_touch.length() > 0.08:
+		input_vector = move_touch
+	var throttle := -input_vector.y
+	if running or accelerate_touch or Input.is_action_pressed("accelerate"):
+		throttle = maxf(throttle, 1.0)
+	if aiming or Input.is_action_pressed("aim"):
+		throttle = -1.0
+	car.rotation.y += input_vector.x * delta * 1.55
+	var forward := -car.global_transform.basis.z
+	var drive_speed := 11.0 if throttle >= 0.0 else 5.0
+	car.velocity.x = forward.x * throttle * drive_speed
+	car.velocity.z = forward.z * throttle * drive_speed
+	car.velocity.y = 0.0
+	car.move_and_slide()
+	player.global_position = car.global_position
+	player.rotation.y = car.rotation.y
 
-	if stage == 5 and not ending_triggered and _near_goal():
-		ending_triggered = true
-		_return_to_counselor()
-	if stage == 6 and not ending_triggered and _near_goal():
-		ending_triggered = true
-		_finish_prologue()
-	if police_active and is_instance_valid(police) and stage == 5:
-		var to_player: Vector3 = player.global_position - police.global_position
-		to_player.y = 0.0
-		if to_player.length() > 1.2:
-			police.global_position += to_player.normalized() * delta * 2.25
-			police.look_at(Vector3(player.global_position.x, police.global_position.y, player.global_position.z), Vector3.UP)
+func _exit_vehicle() -> void:
+	if not is_instance_valid(car):
+		in_vehicle = false
+		return
+	in_vehicle = false
+	player.global_position = car.global_position + car.global_transform.basis.x * 1.7
+	player.velocity = Vector3.ZERO
+	var body_mesh := player.get_node_or_null("Body") as MeshInstance3D
+	var head_mesh := player.get_node_or_null("Head") as MeshInstance3D
+	var collision := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if body_mesh:
+		body_mesh.visible = true
+		body_mesh.position.y = 0.92
+	if head_mesh:
+		head_mesh.visible = true
+	if collision:
+		collision.disabled = false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -140,6 +194,7 @@ func _setup_input_map() -> void:
 	_add_key_action("collect", KEY_Q)
 	_add_key_action("jump", KEY_SPACE)
 	_add_key_action("aim", KEY_CTRL)
+	_add_key_action("accelerate", KEY_W)
 	_add_key_action("look_left", KEY_LEFT)
 	_add_key_action("look_right", KEY_RIGHT)
 	_add_key_action("look_up", KEY_UP)
@@ -158,6 +213,7 @@ func _setup_input_map() -> void:
 	_add_pad_motion("look_up", JOY_AXIS_RIGHT_Y, -1.0)
 	_add_pad_motion("look_down", JOY_AXIS_RIGHT_Y, 1.0)
 	_add_pad_motion("aim", JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_add_pad_motion("accelerate", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 
 func _add_key_action(action: String, key: Key) -> void:
 	if not InputMap.has_action(action):
@@ -205,6 +261,7 @@ func _create_player() -> void:
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.22
 	head_mesh.height = 0.44
+	head.name = "Head"
 	head.mesh = head_mesh
 	head.position = Vector3(0, 1.92, 0)
 	head.material_override = _material(Color(0.78, 0.58, 0.45))
@@ -256,9 +313,10 @@ func _create_hud() -> void:
 
 	_add_button(buttons, "L2  ПРИЦЕЛ", func(): aiming = true, func(): aiming = false)
 	_add_button(buttons, "□  УГРОЖАТЬ / QTE", _threat_action)
-	_add_button(buttons, "△  ЗАБРАТЬ", _collect_action)
+	collect_button = _add_button(buttons, "△  ДЕЙСТВИЕ", _collect_action)
 	_add_button(buttons, "×  ВЗАИМ. / ПРЫЖОК", _cross_action)
 	_add_button(buttons, "○  БЕГ (УДЕРЖИВАТЬ)", func(): running = true, func(): running = false)
+	_add_button(buttons, "R2  ГАЗ", func(): accelerate_touch = true, func(): accelerate_touch = false)
 
 	var back := Button.new()
 	back.text = "ПЕРЕЗАПУСК"
@@ -268,7 +326,7 @@ func _create_hud() -> void:
 	back.pressed.connect(func(): get_tree().reload_current_scene())
 	root.add_child(back)
 
-func _add_button(parent: VBoxContainer, title: String, pressed: Callable, released: Callable = Callable()) -> void:
+func _add_button(parent: VBoxContainer, title: String, pressed: Callable, released: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.text = title
 	button.custom_minimum_size = Vector2(198, 40)
@@ -282,6 +340,7 @@ func _add_button(parent: VBoxContainer, title: String, pressed: Callable, releas
 	else:
 		button.button_up.connect(func(): pass)
 	parent.add_child(button)
+	return button
 
 func _button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -305,7 +364,16 @@ func _build_stage() -> void:
 	add_child(level_root)
 	police_active = false
 	ending_triggered = false
+	in_vehicle = false
+	accelerate_touch = false
+	car = null
 	police = null
+	var player_body := player.get_node_or_null("Body") as MeshInstance3D
+	var player_head := player.get_node_or_null("Head") as MeshInstance3D
+	var player_collision := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if player_body: player_body.visible = true
+	if player_head: player_head.visible = true
+	if player_collision: player_collision.disabled = false
 	_add_box("Ground", Vector3(0, -0.35, 0), Vector3(28, 0.7, 28), Color(0.16, 0.19, 0.23))
 	_add_box("NorthWall", Vector3(0, 2, -14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
 	_add_box("SouthWall", Vector3(0, 2, 14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
@@ -339,6 +407,7 @@ func _build_stage() -> void:
 			_add_box("AlleyWallA", Vector3(-7, 2, 0), Vector3(0.5, 4, 24), Color(0.28, 0.31, 0.34))
 			_add_box("AlleyWallB", Vector3(7, 2, 0), Vector3(0.5, 4, 24), Color(0.34, 0.29, 0.3))
 			_add_box("Garage", Vector3(4.5, 1.6, -11), Vector3(5, 3.2, 2), Color(0.43, 0.38, 0.32))
+			_create_escape_car(Vector3(3, 0.1, 4))
 			_add_box("Skip", Vector3(-3, 0.7, -3), Vector3(2.2, 1.4, 1.4), Color(0.28, 0.42, 0.35))
 			_add_npc("PoliceOfficer", Vector3(-5, 0, 7), Color(0.13, 0.24, 0.58))
 			goal = Vector3(0, 0, -10)
@@ -350,6 +419,9 @@ func _build_stage() -> void:
 			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
 			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
 			_add_box("CafeWindow", Vector3(0, 1.8, -8.85), Vector3(4, 1.3, 0.12), Color(0.2, 0.55, 0.62))
+			_add_npc("PoliceOfficer", Vector3(1.2, 0, -7.5), Color(0.13, 0.24, 0.58))
+			var child_npc := _add_npc("Tommy", Vector3(-1.2, 0, -7.5), Color(0.78, 0.56, 0.36))
+			child_npc.scale = Vector3(0.58, 0.58, 0.58)
 			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
 			goal = Vector3(0, 0, -8.2)
 			player.position = Vector3(0, 0.1, 8)
@@ -368,6 +440,37 @@ func _build_stage() -> void:
 	marker.material_override = _material(Color(1.0, 0.74, 0.22, 0.78))
 	level_root.add_child(marker)
 	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+
+func _create_escape_car(position: Vector3) -> void:
+	car = CharacterBody3D.new()
+	car.name = "EscapeCar"
+	car.position = position
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.1, 1.1, 4.1)
+	collision.shape = shape
+	collision.position.y = 0.62
+	car.add_child(collision)
+	var shell := MeshInstance3D.new()
+	var shell_mesh := BoxMesh.new()
+	shell_mesh.size = shape.size
+	shell.mesh = shell_mesh
+	shell.position.y = 0.62
+	shell.material_override = _material(Color(0.12, 0.3, 0.48))
+	car.add_child(shell)
+	for x in [-1.0, 1.0]:
+		for z in [-1.25, 1.25]:
+			var wheel := MeshInstance3D.new()
+			var wheel_mesh := CylinderMesh.new()
+			wheel_mesh.top_radius = 0.34
+			wheel_mesh.bottom_radius = 0.34
+			wheel_mesh.height = 0.24
+			wheel.mesh = wheel_mesh
+			wheel.rotation.z = PI / 2.0
+			wheel.position = Vector3(x * 1.03, 0.34, z)
+			wheel.material_override = _material(Color(0.035, 0.04, 0.05))
+			car.add_child(wheel)
+	level_root.add_child(car)
 
 func _add_box(label: String, position: Vector3, dimensions: Vector3, color: Color) -> void:
 	var body := StaticBody3D.new()
@@ -424,7 +527,10 @@ func _near_goal() -> bool:
 
 func _cross_action() -> void:
 	if stage == 5 or stage == 6:
-		_jump()
+		if in_vehicle:
+			_exit_vehicle()
+		else:
+			_jump()
 	else:
 		_interact()
 
@@ -464,6 +570,20 @@ func _threat_action() -> void:
 		_show_hint("Действие сейчас недоступно.")
 
 func _collect_action() -> void:
+	if stage == 5:
+		if not is_instance_valid(car) or player.global_position.distance_to(car.global_position) > 3.2:
+			_show_hint("Подойди к машине и нажми △, чтобы сесть за руль.")
+			return
+		in_vehicle = true
+		player.global_position = car.global_position
+		var body_mesh := player.get_node_or_null("Body") as MeshInstance3D
+		var head_mesh := player.get_node_or_null("Head") as MeshInstance3D
+		var collision := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if body_mesh: body_mesh.visible = false
+		if head_mesh: head_mesh.visible = false
+		if collision: collision.disabled = true
+		_show_hint("За рулём: левый стик — поворот/движение, R2 — газ, L2 — тормоз/назад, × — выйти.")
+		return
 	if stage != 3:
 		_show_hint("Сейчас нечего подбирать.")
 		return
@@ -499,3 +619,10 @@ func _show_hint(message: String) -> void:
 func _update_hud() -> void:
 	mission_label.text = stage_title[stage]
 	hint_label.text = objective_text[stage]
+	if is_instance_valid(collect_button):
+		if stage == 3:
+			collect_button.text = "△  ЗАБРАТЬ"
+		elif stage == 5:
+			collect_button.text = "△  СЕСТЬ В АВТО"
+		else:
+			collect_button.text = "△  ДЕЙСТВИЕ"
