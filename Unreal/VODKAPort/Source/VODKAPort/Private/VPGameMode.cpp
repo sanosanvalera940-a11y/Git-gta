@@ -1,7 +1,7 @@
 #include "VPGameMode.h"
 #include "VPPlayerCharacter.h"
 #include "VPPlayerController.h"
-#include "VPWorldBlockout.h"
+#include "VPLeonidaWorld.h"
 #include "VPMainMenuWidget.h"
 #include "VPCinematicDirector.h"
 #include "GameFramework/PlayerStart.h"
@@ -27,7 +27,7 @@ AActor* AVPGameMode::ChoosePlayerStart_Implementation(AController* Player)
     {
         return GetWorld()->SpawnActor<APlayerStart>(
             APlayerStart::StaticClass(),
-            FVector(0.0f, 0.0f, 200.0f),
+            FVector(259125.0f, -3462.5f, 350.0f),
             FRotator::ZeroRotator);
     }
     return nullptr;
@@ -36,10 +36,10 @@ AActor* AVPGameMode::ChoosePlayerStart_Implementation(AController* Player)
 void AVPGameMode::BeginPlay()
 {
     Super::BeginPlay();
-    if (GetWorld() && !UGameplayStatics::GetActorOfClass(GetWorld(), AVPWorldBlockout::StaticClass()))
+    if (GetWorld() && !UGameplayStatics::GetActorOfClass(GetWorld(), AVPLeonidaWorld::StaticClass()))
     {
-        GetWorld()->SpawnActor<AVPWorldBlockout>(
-            AVPWorldBlockout::StaticClass(),
+        GetWorld()->SpawnActor<AVPLeonidaWorld>(
+            AVPLeonidaWorld::StaticClass(),
             FVector::ZeroVector,
             FRotator::ZeroRotator);
     }
