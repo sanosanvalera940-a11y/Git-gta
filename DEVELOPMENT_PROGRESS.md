@@ -61,3 +61,13 @@ Last updated: 2026-12-30
 - Microsoft states Remote Play streams games installed on the user's own Xbox console to supported browsers/mobile devices; it requires an Xbox console with Remote Features enabled, a Microsoft account/Xbox profile, and a supported controller/network. This does not create a local Android port. Official guide: https://www.xbox.com/en-GB/consoles/remote-play.
 - Native original GTA VI Android execution remains blocked: this repository does not contain Rockstar's source code, executable, game data, proprietary assets, or an Android-supported Rockstar runtime. No DRM circumvention or extraction of protected game files will be attempted.
 
+## 2026-12-30 — Added both official console-to-Android play paths
+
+- **PLAY GTA VI** opens Xbox Remote Play for a user's own Xbox Series X|S with GTA VI installed.
+- **PLAY GTA VI • PS5 REMOTE PLAY** opens Sony's official Android Remote Play setup page; the user installs PS Remote Play and streams from their own PS5.
+- Updated README to describe both as console streaming, not native Android ports.
+- Android UI commit: `4d9939907c5319190dffe17da8da768d116ec81c`.
+- README commit: `85ae76da6bbfb88075f617810411a6e5a213a48d`.
+- Rockstar confirms GTA VI is available on PS5 and Xbox Series X|S and supports Remote Play on both console families. Official platform/support information: https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions.
+- Sony confirms PS Remote Play works on Android phones, supports on-screen controls, and requires a PS5/PS4 console plus the PS Remote Play app. Official guide: https://www.playstation.com/en-gb/remote-play.html/.
+
