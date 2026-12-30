@@ -131,8 +131,7 @@ FVector AVPLeonidaWorld::MapToWorld(float MapX, float MapY, float MinX, float Mi
 
 FVector AVPLeonidaWorld::GetViceCityStartLocation() const
 {
-    // Community district centroid for Vice City; coordinate placement is map-data-derived, not a claim of Rockstar world units.
-    return FVector(259125.0f, -3462.5f, 350.0f);
+    return ViceCityStartLocation;
 }
 
 bool AVPLeonidaWorld::LoadAndBuildVectorWorld()
@@ -456,6 +455,13 @@ void AVPLeonidaWorld::AddDistrictLabels(const TArray<TSharedPtr<FJsonValue>>& Di
         const FString Name = District->GetStringField(TEXT("n"));
         const float X = static_cast<float>(District->GetNumberField(TEXT("x")));
         const float Y = static_cast<float>(District->GetNumberField(TEXT("y")));
+
+        // Spawn from the actual Vice City centre in the loaded map dataset,
+        // rather than relying on a copied world-space constant.
+        if (Name.Equals(TEXT("Vice City"), ESearchCase::IgnoreCase))
+        {
+            ViceCityStartLocation = MapToWorld(X, Y, MinX, MinY, MaxX, MaxY, 350.0f);
+        }
 
         UTextRenderComponent* Label = NewObject<UTextRenderComponent>(this);
         if (!Label) continue;
