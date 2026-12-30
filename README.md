@@ -39,6 +39,6 @@ The Play action launches a separately installed compatible Android application b
 
 A separate Godot 4.8 project is being developed in `godot/`. It contains an original third-person 3D scene foundation, generated placeholder geometry/NPCs, a touch movement stick, right-side camera look, sprint/interact/jump/context actions, and Android gamepad input mappings. The first implementation models the Prologue's broad playable beats with original resources.
 
-The Godot build is currently a **separate game APK** (`com.vodkaport.game3d`), while the Kotlin launcher remains the app that plays `intro.mp4`. Install both APKs to use the launcher's Play action to open the 3D game. This is an interim architecture; it is not yet a single combined APK. The Godot project still requires a successful CI export and on-device gameplay validation before it can be called playable/complete.
+The Android build is now wired to export the Godot project as an AAR and embed it into the Kotlin launcher APK. The intended single-app flow is: local `intro.mp4` → launcher menu → Play → embedded `GodotGameActivity` running the 3D mission. CI must still confirm the AAR export and final APK build; no on-device playtest has been performed.
 
 Research notes and source limitations: [`godot/RESEARCH.md`](godot/RESEARCH.md).
