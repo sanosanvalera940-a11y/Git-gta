@@ -13,7 +13,14 @@ Updated: 2026-12-30
 - [x] Add dataset/source validation script and GitHub Actions step.
 
 ## Active priority order
-1. [ ] Compile the Unreal C++ module with UE 5.9; fix UHT/compiler errors.
+1. [ ] Resolve the original-game access gate: obtain written Rockstar/Take-Two authorization and licensed engine/source/build materials. Until this exists, do not invest in UE blockout features under the label of an original GTA VI port.
+2. [ ] Continue public-source research and maintain an evidence ledger; distinguish confirmed facts from guide claims and unverified details.
+3. [ ] Preserve the existing Kotlin launcher, local MP4 and Godot adaptation; do not overwrite or delete them.
+4. [ ] If authorization/materials are granted, audit the supplied engine, source, assets and build pipeline before selecting Android port architecture.
+5. [ ] If authorization/materials are not granted, stop claiming a native original port is technically actionable; keep any independently authored adaptation clearly labelled as such.
+
+## Deferred prototype-only tasks (not original port work)
+- [ ] Compile the Unreal C++ module with UE 5.9; fix UHT/compiler errors.
 2. [ ] Open the project and render the Leonida world; verify land/water mesh orientation, roads, labels and collision.
 3. [ ] Verify Android packaging stages and loads the JSON data; profile geometry and memory on ARM64.
 4. [ ] Add a documented elevation source and terrain relief with georeferencing/confidence metadata.
