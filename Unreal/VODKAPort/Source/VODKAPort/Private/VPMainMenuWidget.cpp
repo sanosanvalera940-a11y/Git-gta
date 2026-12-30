@@ -1,6 +1,8 @@
 #include "VPMainMenuWidget.h"
 #include "VPMissionSubsystem.h"
 #include "VPObjectiveHUDWidget.h"
+#include "VPCinematicDirector.h"
+#include "Engine/World.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -76,26 +78,42 @@ void UVPMainMenuWidget::OnFreeModeClicked()
 
 void UVPMainMenuWidget::StartSelectedMode(bool bFreeMode)
 {
+    APlayerController* PC = GetOwningPlayer();
+    if (!PC) return;
+
     if (UGameInstance* GI = GetGameInstance())
     {
         if (UVPMissionSubsystem* Missions = GI->GetSubsystem<UVPMissionSubsystem>())
         {
             Missions->SelectMode(bFreeMode ? EVPGameMode::Free : EVPGameMode::Story);
-            Missions->StartMission(bFreeMode ? FName(TEXT("FREE_ROAM")) : FName(TEXT("PROLOGUE")));
+            if (bFreeMode)
+            {
+                Missions->StartMission(FName(TEXT("FREE_ROAM")));
+            }
         }
     }
 
-    if (APlayerController* PC = GetOwningPlayer())
-    {
-        PC->SetInputMode(FInputModeGameOnly());
-        PC->SetShowMouseCursor(false);
-        PC->SetIgnoreMoveInput(false);
-        PC->SetIgnoreLookInput(false);
-
-        if (UVPObjectiveHUDWidget* ObjectiveHUD = CreateWidget<UVPObjectiveHUDWidget>(PC, UVPObjectiveHUDWidget::StaticClass()))
-        {
-            ObjectiveHUD->AddToViewport(50);
-        }
-    }
+    PC->SetInputMode(FInputModeGameOnly());
+    PC->SetShowMouseCursor(false);
+    PC->SetIgnoreMoveInput(false);
+    PC->SetIgnoreLookInput(false);
     RemoveFromParent();
+
+    if (!bFreeMode)
+    {
+        // Story Mode always plays Lucia's prison scene before Prologue control begins.
+        if (UWorld* World = GetWorld())
+        {
+            if (AVPCinematicDirector* Director = World->SpawnActor<AVPCinematicDirector>())
+            {
+                Director->BeginPrologue(PC);
+                return;
+            }
+        }
+    }
+
+    if (UVPObjectiveHUDWidget* ObjectiveHUD = CreateWidget<UVPObjectiveHUDWidget>(PC, UVPObjectiveHUDWidget::StaticClass()))
+    {
+        ObjectiveHUD->AddToViewport(50);
+    }
 }
