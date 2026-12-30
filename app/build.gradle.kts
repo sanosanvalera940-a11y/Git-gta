@@ -12,11 +12,11 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1"
+        aaptOptions {
+            ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+        }
     }
     buildFeatures { compose = true }
-    androidResources {
-        ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -24,6 +24,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("org.godotengine:godot:4.8.0.stable")
     implementation(fileTree(mapOf("dir" to "libs/godot", "include" to listOf("**/*.jar", "**/*.aar"))))
     implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.fragment:fragment:1.9.1")
