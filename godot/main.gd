@@ -37,6 +37,12 @@ var cutscene_layer: CanvasLayer
 var cutscene_subtitle: Label
 var cutscene_title: Label
 var cutscene_lucia: Node3D
+var cutscene_generation := 0
+var cutscene_is_opening := false
+var saved_cinematic_camera_position := Vector3.ZERO
+var saved_cinematic_camera_rotation := Vector3.ZERO
+var saved_cinematic_pivot_rotation := Vector3.ZERO
+var saved_cinematic_fov := 70.0
 var objective_text := [
 	"Поговори хотя бы с одной сокамерницей.",
 	"Следуй за CO Wilson к кабинету консультанта.",
@@ -117,6 +123,9 @@ func _process(delta: float) -> void:
 func _play_prologue_cutscene() -> void:
 	# A visible, self-contained in-engine prologue scene. The character is a
 	# procedural placeholder, not a ripped or official Rockstar asset.
+	cutscene_generation += 1
+	var my_generation := cutscene_generation
+	cutscene_is_opening = true
 	cutscene_active = true
 	mission_label.visible = false
 	hint_label.visible = false
@@ -189,12 +198,15 @@ func _play_prologue_cutscene() -> void:
 	cutscene_subtitle.add_theme_color_override("font_color", Color.WHITE)
 	cutscene_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cutscene_layer.add_child(cutscene_subtitle)
+	_add_cutscene_skip_button()
 
 	var fade_in := create_tween()
 	fade_in.tween_property(shade, "color:a", 0.12, 0.75)
 	cutscene_title.text = "HAMLET CORRECTIONAL  /  07:15 AM"
 	cutscene_subtitle.text = "Тюремная камера. Люсия молча смотрит на утренний свет за решёткой."
 	await get_tree().create_timer(2.8).timeout
+	if my_generation != cutscene_generation:
+		return
 	if not _cutscene_is_valid():
 		return
 
@@ -210,6 +222,8 @@ func _play_prologue_cutscene() -> void:
 	shot_one.tween_property(camera, "position", Vector3(-1.7, 1.45, 4.2), 2.5)
 	shot_one.parallel().tween_property(camera_pivot, "rotation:y", -0.22, 2.5)
 	await get_tree().create_timer(3.0).timeout
+	if my_generation != cutscene_generation:
+		return
 	if not _cutscene_is_valid():
 		return
 
@@ -220,6 +234,8 @@ func _play_prologue_cutscene() -> void:
 	shot_two.tween_property(camera, "position", Vector3(2.0, 1.55, 4.4), 2.2)
 	shot_two.parallel().tween_property(camera_pivot, "rotation:y", 0.24, 2.2)
 	await get_tree().create_timer(2.8).timeout
+	if my_generation != cutscene_generation:
+		return
 	if not _cutscene_is_valid():
 		return
 
@@ -232,18 +248,25 @@ func _play_prologue_cutscene() -> void:
 	close_shot.tween_property(camera, "position", Vector3(0.0, 1.35, 3.5), 1.8)
 	close_shot.parallel().tween_property(camera_pivot, "rotation", Vector3(-0.1, 0.0, 0.0), 1.8)
 	await get_tree().create_timer(2.6).timeout
+	if my_generation != cutscene_generation:
+		return
 	if not _cutscene_is_valid():
 		return
 
 	cutscene_subtitle.text = "ПРОЛОГ  /  ГЛАВА 1"
 	cutscene_title.text = "LUCIA"
 	await get_tree().create_timer(1.2).timeout
+	if my_generation != cutscene_generation:
+		return
 	_finish_cutscene_fallback()
 
 
 func _play_mission_intro_cutscene() -> void:
 	if stage <= 0 or stage >= stage_title.size() or not is_instance_valid(player) or not is_instance_valid(camera):
 		return
+	cutscene_generation += 1
+	var my_generation := cutscene_generation
+	cutscene_is_opening = false
 	cutscene_active = true
 	move_touch = Vector2.ZERO
 	look_delta = Vector2.ZERO
@@ -255,10 +278,10 @@ func _play_mission_intro_cutscene() -> void:
 	# Explicitly make the game camera current before drawing the cinematic layer.
 	camera.make_current()
 	camera.current = true
-	var saved_camera_position := camera.position
-	var saved_camera_rotation := camera.rotation
-	var saved_pivot_rotation := camera_pivot.rotation
-	var saved_fov := camera.fov
+	saved_cinematic_camera_position = camera.position
+	saved_cinematic_camera_rotation = camera.rotation
+	saved_cinematic_pivot_rotation = camera_pivot.rotation
+	saved_cinematic_fov = camera.fov
 	camera.position = Vector3(0.0, 1.35, 3.65)
 	camera.rotation = Vector3(-0.16, 0.0, 0.0)
 	camera.fov = 48.0
@@ -300,6 +323,7 @@ func _play_mission_intro_cutscene() -> void:
 	cutscene_subtitle.add_theme_color_override("font_color", Color.WHITE)
 	cutscene_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cutscene_layer.add_child(cutscene_subtitle)
+	_add_cutscene_skip_button()
 
 	var titles := [
 		"",
@@ -329,14 +353,46 @@ func _play_mission_intro_cutscene() -> void:
 	move_camera.tween_property(camera, "position", Vector3(0.9, 1.55, 3.1), 1.15)
 	move_camera.parallel().tween_property(camera, "fov", 43.0, 1.15)
 	await get_tree().create_timer(2.65).timeout
+	if my_generation != cutscene_generation:
+		return
+	_finish_mission_cutscene()
 
+
+func _add_cutscene_skip_button() -> void:
+	var skip_button := Button.new()
+	skip_button.text = "ПРОПУСТИТЬ  ›"
+	skip_button.anchor_left = 1.0
+	skip_button.anchor_right = 1.0
+	skip_button.offset_left = -205.0
+	skip_button.offset_right = -18.0
+	skip_button.offset_top = 14.0
+	skip_button.offset_bottom = 58.0
+	skip_button.focus_mode = Control.FOCUS_NONE
+	skip_button.add_theme_font_size_override("font_size", 17)
+	skip_button.pressed.connect(_skip_active_cutscene)
+	cutscene_layer.add_child(skip_button)
+
+
+func _skip_active_cutscene() -> void:
+	if not cutscene_active:
+		return
+	# Invalidate every suspended cinematic coroutine before cleaning up its UI.
+	cutscene_generation += 1
+	if cutscene_is_opening:
+		_finish_cutscene_fallback()
+	else:
+		_finish_mission_cutscene()
+
+
+func _finish_mission_cutscene() -> void:
 	if is_instance_valid(cutscene_layer):
 		cutscene_layer.queue_free()
-	camera.position = saved_camera_position
-	camera.rotation = saved_camera_rotation
-	camera_pivot.rotation = saved_pivot_rotation
-	camera.fov = saved_fov
-	camera.make_current()
+	if is_instance_valid(camera):
+		camera.position = saved_cinematic_camera_position
+		camera.rotation = saved_cinematic_camera_rotation
+		camera_pivot.rotation = saved_cinematic_pivot_rotation
+		camera.fov = saved_cinematic_fov
+		camera.make_current()
 	cutscene_active = false
 	if is_instance_valid(mission_label):
 		mission_label.visible = true
@@ -344,7 +400,8 @@ func _play_mission_intro_cutscene() -> void:
 		hint_label.visible = true
 	if is_instance_valid(stick):
 		stick.visible = true
-	_show_hint(objective_text[stage])
+	if stage >= 0 and stage < objective_text.size():
+		_show_hint(objective_text[stage])
 
 
 func _create_cutscene_lucia(at: Vector3) -> Node3D:
