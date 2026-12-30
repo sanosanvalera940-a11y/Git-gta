@@ -11,6 +11,11 @@ Updated: 2026-12-30. Evidence labels: Official / Walkthrough cross-check / Unver
 - Launch announcement: https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available — Rockstar says worldwide release on PS5 and Xbox Series X|S on 2026-11-19; it references the official guide launch for the first two chapters. **Official**.
 - Launch gallery announcement: https://www.rockstargames.com/newswire/article/39ak81277255o9/explore-the-grand-theft-auto-vi-launch-gallery — official screenshot gallery reference. **Official**.
 
+## Official locations and people
+- Rockstar location explorer: https://www.rockstargames.com/VI/only-in-leonida/leonida-keys — official people/destination descriptions.
+- Official screenshot gallery: https://www.rockstargames.com/VI/media/screenshots — grouped by Vice City, Leonida Keys, Port Gellhorn, Ambrosia, Grassrivers and Mount Kalaga National Park.
+- Rockstar radio-station announcement: https://www.rockstargames.com/newswire/article/o3982oa93a23k4/the-music-of-grand-theft-auto-vi-in-game-radio-stations — references Grassrivers and Port Gellhorn.
+
 ## YouTube references
 - GTA Series Videos, "GTA 6 - Full Game Walkthrough (4K)": https://www.youtube.com/watch?v=OlNeESSLbvs — search metadata includes a 97-mission claim and chapter timestamps; full playback unavailable here. **Metadata only, not watched end-to-end**.
 - Pink Boi, "GTA 6 - FULL GAME WALKTHROUGH (No Commentary)": https://www.youtube.com/watch?v=idcMokCM7ng — search metadata includes chapter and mission timestamps; full playback unavailable here. **Metadata only, not watched end-to-end**.
