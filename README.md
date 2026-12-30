@@ -25,7 +25,7 @@ This is an early playable blockout, not a finished production-quality 3D game. T
 
 ## Single-APK startup flow
 
-The Kotlin launcher plays intro.mp4. Its Play and First Mission actions open GodotGameActivity, which hosts the Godot project exported as an Android AAR inside the same app. The combined GitHub Actions workflow:
+The Kotlin launcher plays intro.mp4. **PLAY GTA VI** opens Microsoft's official Xbox Remote Play browser flow so the user can stream a copy installed on their own Xbox console. This is console streaming, not a native Android port. The separately labelled **PROLOGUE BLOCKOUT** opens the independently authored Godot prototype; it is not Rockstar's original mission or assets. The **3D PROTOTYPE DEMO** is a controller-input test scene. The combined GitHub Actions workflow:
 1. exports the Godot project as an AAR;
 2. downloads that AAR into the Android app;
 3. builds the launcher and embedded 3D game into one debug APK.
