@@ -19,5 +19,8 @@ private:
     UFUNCTION()
     void OnFreeModeClicked();
 
+    UFUNCTION()
+    void OnContinueClicked();
+
     void StartSelectedMode(bool bFreeMode);
 };
