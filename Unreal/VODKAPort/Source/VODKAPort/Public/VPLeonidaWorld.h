@@ -1,0 +1,47 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "VPLeonidaWorld.generated.h"
+
+class USceneComponent;
+class UProceduralMeshComponent;
+class UStaticMeshComponent;
+class UMaterialInterface;
+class UTextRenderComponent;
+
+UCLASS()
+class VODKAPORT_API AVPLeonidaWorld : public AActor
+{
+    GENERATED_BODY()
+
+public:
+    AVPLeonidaWorld();
+
+    virtual void BeginPlay() override;
+
+    UFUNCTION(BlueprintCallable, Category="Leonida")
+    FVector GetViceCityStartLocation() const;
+
+private:
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<USceneComponent> SceneRoot;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UProceduralMeshComponent> LandMesh;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UProceduralMeshComponent> RoadMesh;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UStaticMeshComponent> OceanPlane;
+
+    UPROPERTY()
+    TObjectPtr<UMaterialInterface> BaseMaterial;
+
+    bool LoadAndBuildVectorWorld();
+    bool BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
+    void BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY);
+    void AddDistrictLabels(const TArray<TSharedPtr<FJsonValue>>& Districts, float MinX, float MinY, float MaxX, float MaxY);
+    FVector MapToWorld(float MapX, float MapY, float MinX, float MinY, float MaxX, float MaxY, float Z) const;
+};
