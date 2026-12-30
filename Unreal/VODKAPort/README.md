@@ -11,7 +11,7 @@ Open `VODKAPort.uproject` with an installed Unreal Engine 5.9 build. Generate ID
 - Third-person character with spring-arm camera.
 - Keyboard/gamepad movement and look input mappings.
 - Engine virtual joystick default touch interface enabled as a temporary input baseline.
-- GameMode spawns an original procedural primitive district at runtime.
+- GameMode spawns a vector-derived Leonida world at runtime.
 - Runtime UMG Story Mode / Free Mode selection screen (source implementation; not yet compiled or device-tested).\n- Mission progression GameInstanceSubsystem with ordered Prologue/Gone Fishing objective data.\n- Objective HUD widget that displays the active objective.
 - Startup intro cinematic before the main menu and a Lucia prison cutscene before Prologue gameplay.
 - Android touch interface is configured to keep the engine's built-in virtual joysticks visible; custom PS5-style on-screen controls are not implemented yet.
@@ -29,10 +29,10 @@ The default virtual joystick is a temporary baseline; the final layout requires 
 
 ## Leonida vector world
 - Runtime actor `AVPLeonidaWorld` loads the attributed community vector dataset from `Content/LeonidaData/leonida_vector_map.json`.
-- It generates a collision-enabled flat land mesh from coastline polygons, major-road ribbons from highway/main line features, an ocean plane and district labels.
-- The dataset contains 762 coastline polygons, 1,449 major-road features and 10 district outlines/centres. Coordinates are the source map units; the first world scale is 25 metres per source unit.
+- It generates a collision-enabled flat land mesh from coastline polygons, road ribbons from all four road classes, railway ribbons, shallow-water polygons, an ocean plane and district labels.
+- The dataset contains 762 coastline polygons, 6,337 road features, 304 railways, 3,496 shallow-water polygons and 10 district outlines/centres. Coordinates are the source map units; the first world scale is 25 metres per source unit.
 - Attribution and licence: `Content/LeonidaData/ATTRIBUTION.md`. Data is CC BY 4.0 from Open GTA 6 Map (fbritoferreira); no Rockstar map artwork or game assets are included.
 - The previous primitive blockout actor remains in source but is no longer spawned by GameMode.
 
 ## Important limitations
-The generated world is a vector-derived flat 3D base layer, not the complete GTA VI 3D map. It has no heightmap/elevation, detailed local streets, buildings, bridges, vegetation, interiors, navmesh or World Partition cells yet. It has not been opened or rendered in Unreal Editor, compiled, cooked or tested on Android. The project is not yet a playable full open-world game.
+The generated world is a vector-derived flat 3D base layer, not the complete GTA VI 3D map. It has no heightmap/elevation, detailed bridges, buildings, vegetation, interiors, navmesh or World Partition cells yet. It has not been opened or rendered in Unreal Editor, compiled, cooked or tested on Android. The project is not yet a playable full open-world game.
