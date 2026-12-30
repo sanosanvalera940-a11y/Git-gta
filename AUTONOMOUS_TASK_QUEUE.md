@@ -16,9 +16,11 @@ Updated: 2026-12-30
 
 ## Active priority order
 1. Compile UE C++ source using an installed Unreal Engine 5.9 build; fix all UHT/compiler errors.
-2. Add contextual prompt visibility and interaction range tests; verify touch/gamepad interaction and autosave in a compiled UE runtime.
-3. Replace cinematic blockout with rigged original Lucia/Jason models, facial/body animation, audio, lighting and authored camera tracks.
-4. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
+2. Verify the vector world loads and its mesh collision works; profile the generated geometry on Android.
+3. Add real height/elevation data with documented alignment and confidence; the current coastline mesh is flat.
+4. Add contextual prompt visibility and interaction range tests; verify touch/gamepad interaction and autosave in a compiled UE runtime.
+5. Replace cinematic blockout with rigged original Lucia/Jason models, facial/body animation, audio, lighting and authored camera tracks.
+6. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
 3. Create a persistent boot map and replace primitive city blocks with original modular environment assets.
 4. Add custom UMG mobile controls (left stick, right camera drag, action buttons) and Bluetooth controller validation.
 5. Integrate the existing MP4 launch flow with a packaged UE runtime without breaking the current Godot fallback.
@@ -38,3 +40,13 @@ Updated: 2026-12-30
 - Never remove Kotlin/Godot until UE APK is built and device-tested.
 - Do not create fake .uasset files or claim a source scaffold is a packaged game.
 - Record blockers and continue with source/research tasks that do not depend on them.
+
+
+## Leonida world expansion queue
+- [ ] Verify imported map geometry in Unreal Editor and Android runtime.
+- [ ] Add detailed elevation/heightmap source with georeferencing and confidence metadata.
+- [ ] Add the remaining road classes and railways as separately optimized mesh layers.
+- [ ] Build road junctions, bridges, shore transitions and detailed water bodies.
+- [ ] Add region-specific terrain and vegetation layers for Vice City, Keys, Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga; only add boundaries/coordinates where sources support them.
+- [ ] Create modular original buildings and interiors, beginning with the prison and mission-critical locations.
+- [ ] Convert the runtime world to editor-authored World Partition/streaming cells after a successful UE editor build.
