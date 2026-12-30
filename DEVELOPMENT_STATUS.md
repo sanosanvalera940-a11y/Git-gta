@@ -5,31 +5,43 @@ Last updated: 2026-12-30
 ## Current repository reality
 - Android host app: Kotlin/Jetpack Compose.
 - Existing 3D prototype: Godot 4.8 in `godot/`.
-- Startup video: committed local file `app/src/main/res/raw/intro.mp4` (2,689,483 bytes in the inspected Git tree).
-- Existing CI builds a Godot Android AAR and embeds it in the Kotlin APK.
-- There was no Unreal project in the repository at the start of this migration.
+- Startup video: committed local file `app/src/main/res/raw/intro.mp4`.
+- Existing Android CI builds a Godot Android AAR and embeds it in the Kotlin APK.
+- A separate Unreal Engine 5.9 source project now exists under `Unreal/VODKAPort/`.
 
 ## Migration decision
-- Add a separate Unreal Engine 5.9 project under `Unreal/VODKAPort/`.
-- Keep the Kotlin launcher and Godot prototype intact until the UE project has a verified Android package and device test.
-- Engine version selection is based on the currently available Epic UE 5.9 documentation. Android toolchain versions must be taken from the exact installed engine's Turnkey/SetupAndroid output, not guessed from another UE release.
-- The first UE milestone is a compilable C++ foundation and a procedural original blockout, not a claim of a complete open world or GTA VI port.
+- UE 5.9 is the target based on current Epic documentation.
+- Kotlin launcher and Godot prototype remain intact as a fallback until UE builds and is device-tested.
+- The first UE source milestone is a C++ foundation with runtime primitive blockout, not a complete open world or GTA VI port.
 
-## Implemented in this migration commit
-- Added UE project descriptor and C++ module/targets.
-- Added third-person character/camera and basic keyboard/gamepad axis input.
-- Added runtime procedural Leonida/Vice City-inspired blockout actor.
-- Added mission progression subsystem and save-game data class.
-- Added UE mobile renderer/input configuration starter.
-- Added research database and autonomous development status documents.
+## Implemented source in UE
+- .uproject, game/editor targets and C++ module.
+- Third-person ACharacter with spring-arm follow camera, keyboard/gamepad axis mapping and jump.
+- Visible primitive mannequin assembled from engine cube/sphere/cylinder meshes; placeholder only.
+- PlayerController with touch-event flags.
+- GameMode with player-start fallback and Story/Free menu launch.
+- Runtime primitive district blockout actor.
+- Runtime UMG main menu with Story Mode / Free Mode buttons.
+- GameInstance mission subsystem with ordered Prologue and Gone Fishing objective data.
+- Objective HUD widget that displays the current objective.
+- SaveGame data container for mission ID, completed missions and player transform.
+- Android ARM64 settings and Mobile Forward baseline configuration.
+- Source-layout validation workflow and Python checker.
 
-## Not yet implemented / not verified
-- Unreal Editor build or C++ compilation: not run in this environment; Unreal Engine binaries/toolchain are not installed here.
+## Research additions
+- Created `Research/GTA_VI/` database with sources, story, mission index, characters, world, mechanics, vehicles, animation, cinematics, controls, visual direction, Android adaptation and UE architecture.
+- Added video review log with actual access limitations.
+- Cross-checked VGC's chapter guide index and PowerPyx Prologue/Gone Fishing guides.
+- Full YouTube walkthrough pages were not playable end-to-end; no claim of complete video viewing is made.
+
+## Not yet implemented / verified
+- Unreal Editor build or C++ compilation: not run; UE binaries/toolchain are not installed in this execution environment.
 - Android UE package/APK: not built.
 - Physical Android runtime test: not performed.
-- Real character meshes, skeletal animations, facial rigs, voice, vehicle assets/physics tuning, AI behavior trees, Sequencer assets, streaming world, and complete story campaign: not implemented.
-- The UE C++ foundation is source code, not a finished playable game. The procedural blockout is deliberately low-detail.
-- GTA VI is proprietary. No Rockstar source code, extracted game assets, maps, voices, or models are included.
+- Prologue/Gone Fishing objective state data exists, but world triggers/interactions that complete objectives are not yet wired.
+- HUD/menu source has not been compiled or device-tested.
+- Custom touch HUD, production character meshes/rigs, animation, vehicles, NPC AI, police, Sequencer assets, world streaming, full campaign and Free Mode systems are incomplete.
+- No Rockstar source code or proprietary game assets are included.
 
 ## Verification policy
-A task is marked complete only with a source commit and, where applicable, a successful build/test artifact. Engine packaging and device tests remain pending until the required licensed Unreal Engine installation and Android toolchain are available.
+A task is complete only with a source commit and, where applicable, a successful engine build/test artifact. The new GitHub workflow validates file structure only; it is not an Unreal compile.
