@@ -95,6 +95,11 @@ AVPLeonidaWorld::AVPLeonidaWorld()
         LandMesh->SetMaterial(0, BaseMaterial);
         RoadMesh->SetMaterial(0, BaseMaterial);
         OceanPlane->SetMaterial(0, BaseMaterial);
+        if (UMaterialInstanceDynamic* OceanMID = UMaterialInstanceDynamic::Create(BaseMaterial, this))
+        {
+            OceanMID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.025f, 0.16f, 0.22f, 1.0f));
+            OceanPlane->SetMaterial(0, OceanMID);
+        }
     }
 }
 
