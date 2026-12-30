@@ -82,6 +82,9 @@ mission_cpp = (project / "Source/VODKAPort/Private/VPMissionSubsystem.cpp").read
 if "SaveCurrentGame()" not in mission_cpp or "OnContinueClicked" not in menu_cpp:
     fail("Objective autosave / Continue flow is missing")
 world_cpp = (project / "Source/VODKAPort/Private/VPWorldBlockout.cpp").read_text(encoding="utf-8")
+world_header = (project / "Source/VODKAPort/Public/VPWorldBlockout.h").read_text(encoding="utf-8")
+if "UFUNCTION()\\n    void HandleObjectiveOverlap(" not in world_header:
+    fail("Objective overlap callback is missing its Unreal reflection declaration")
 hud_cpp = (project / "Source/VODKAPort/Private/VPObjectiveHUDWidget.cpp").read_text(encoding="utf-8")
 controller_cpp = (project / "Source/VODKAPort/Private/VPPlayerController.cpp").read_text(encoding="utf-8")
 if "TryInteract()" not in world_cpp or "OnInteractClicked" not in hud_cpp or "EKeys::Gamepad_FaceButton_Left" not in controller_cpp:
