@@ -14,6 +14,9 @@ android {
         versionName = "0.1"
     }
     buildFeatures { compose = true }
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -21,6 +24,9 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation(fileTree(mapOf("dir" to "libs/godot", "include" to listOf("**/*.jar", "**/*.aar"))))
+    implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation("androidx.fragment:fragment:1.9.1")
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     implementation("androidx.activity:activity-compose:1.10.0")
