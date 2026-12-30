@@ -5,6 +5,10 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/Border.h"
 #include "Components/TextBlock.h"
+#include "Components/Button.h"
+#include "VPWorldBlockout.h"
+#include "Kismet/GameplayStatics.h"
+#include "Engine/World.h"
 #include "Engine/GameInstance.h"
 
 void UVPObjectiveHUDWidget::NativeConstruct()
@@ -30,6 +34,18 @@ void UVPObjectiveHUDWidget::NativeConstruct()
         Font.Size = 18;
         ObjectiveText->SetFont(Font);
         Panel->SetContent(ObjectiveText);
+
+        InteractButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("InteractButton"));
+        UTextBlock* InteractLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("InteractLabel"));
+        InteractLabel->SetText(FText::FromString(TEXT("□  INTERACT")));
+        FSlateFontInfo ButtonFont = InteractLabel->GetFont();
+        ButtonFont.Size = 20;
+        InteractLabel->SetFont(ButtonFont);
+        InteractButton->AddChild(InteractLabel);
+        UCanvasPanelSlot* InteractSlot = Canvas->AddChildToCanvas(InteractButton);
+        InteractSlot->SetAnchors(FAnchors(0.78f, 0.78f, 0.97f, 0.94f));
+        InteractSlot->SetOffsets(FMargin(4.0f));
+        InteractButton->OnClicked.AddDynamic(this, &UVPObjectiveHUDWidget::OnInteractClicked);
     }
 
     if (UGameInstance* GI = GetGameInstance())
@@ -71,5 +87,14 @@ void UVPObjectiveHUDWidget::RefreshObjective()
         {
             HandleObjectiveChanged(Missions->GetActiveObjectiveId(), Missions->GetActiveObjectiveText());
         }
+    }
+}
+void UVPObjectiveHUDWidget::OnInteractClicked()
+{
+    if (!GetWorld()) return;
+    if (AVPWorldBlockout* World = Cast<AVPWorldBlockout>(
+        UGameplayStatics::GetActorOfClass(GetWorld(), AVPWorldBlockout::StaticClass())))
+    {
+        World->TryInteract();
     }
 }
