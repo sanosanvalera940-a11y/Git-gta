@@ -65,7 +65,7 @@ Relevant official docs:
 
 - Added a Godot 4.8 source project under `godot/` with generated 3D prison/store/street blockouts, a third-person CharacterBody3D, camera orbit input, virtual left stick, right-side touch camera look, sprint, jump, contextual interaction, and gamepad action mappings.
 - The Prologue flow is represented as six playable stages plus an ending state. The arrest is scripted on reaching the coffee-shop marker.
-- The existing Kotlin launcher remains responsible for playing the committed local `app/src/main/res/raw/intro.mp4`. Its Play action now targets the separate Godot game package `com.vodkaport.game3d`.
+- The existing Kotlin launcher remains responsible for playing the committed local `app/src/main/res/raw/intro.mp4`. Its Play action now opens `GodotGameActivity`, which hosts the Godot 4.8 project exported as an AAR inside the same Android application.
 - The first Godot Android export attempt passed the project initialization/editor validation step but failed because Android SDK package `build-tools/36.1.0` was missing in the CI image. The workflow was updated to install Android platforms 35/36 and build-tools 36.1.0 before exporting.
 - A successful Godot APK export has not yet been confirmed. No Android device playtest has been performed. The current character/NPCs are capsule placeholders and the environments are blockout geometry, not production art or final animation.
 
@@ -73,3 +73,5 @@ Relevant official docs:
 ## Source discrepancy: police escape segment
 
 The walkthroughs do not describe the escape beat identically. VGC says the chase can branch: being caught ends the playable section, while evading police leads to another playable return-to-coffee-shop segment. PowerPyx describes escape as impossible and says the game transitions back to the counselor framing before the player is sent to the coffee shop. The adaptation therefore separates the alley pursuit, a short counselor interlude, and the final coffee-shop return/arrest. This is an original implementation choice to preserve both reported beats, not a claim that the original uses exactly this state machine.
+
+- The Android workflow now exports a Godot AAR first, then downloads it into the Kotlin app and builds one combined debug APK. This new combined pipeline is awaiting its first successful CI confirmation.
