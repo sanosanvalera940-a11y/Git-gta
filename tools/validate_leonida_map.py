@@ -100,6 +100,10 @@ world_cpp = (PROJECT / "Source/VODKAPort/Private/VPLeonidaWorld.cpp").read_text(
 engine_ini = (PROJECT / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
 if "AVPLeonidaWorld" not in game_mode or "AVPWorldBlockout" in game_mode:
     fail("GameMode is not spawning the vector Leonida world")
+if "ViceCityStartLocation = MapToWorld(X, Y" not in world_cpp:
+    fail("Vice City spawn is not derived from the loaded district centre")
+if "259125.0f" in game_mode or "259125.0f" in world_cpp:
+    fail("A hardcoded Vice City world-space spawn coordinate remains")
 for token in ("leonida_vector_map.json", "BuildLand(", "BuildRoadNetwork(", "BuildRailways(", "BuildShallowWater(", "CreateMeshSection_LinearColor"):
     if token not in world_cpp:
         fail(f"Runtime 3D world generator missing: {token}")
