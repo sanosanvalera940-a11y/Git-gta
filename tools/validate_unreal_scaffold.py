@@ -41,6 +41,8 @@ required = [
     "Source/VODKAPort/Public/VPMissionSubsystem.h",
     "Source/VODKAPort/Private/VPMissionSubsystem.cpp",
     "Source/VODKAPort/Public/VPProgressSave.h",
+    "Source/VODKAPort/Public/VPSaveSubsystem.h",
+    "Source/VODKAPort/Private/VPSaveSubsystem.cpp",
     "Source/VODKAPort/Public/VPPlayerController.h",
     "Source/VODKAPort/Private/VPPlayerController.cpp",
     "Source/VODKAPort/Public/VPMainMenuWidget.h",
