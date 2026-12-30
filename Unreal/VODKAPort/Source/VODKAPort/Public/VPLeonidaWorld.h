@@ -48,7 +48,7 @@ private:
 
     bool LoadAndBuildVectorWorld();
     bool BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
-    void BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY);
+    void BuildRoadNetwork(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY);
     void BuildRailways(const TArray<TSharedPtr<FJsonValue>>& Rails, float MinX, float MinY, float MaxX, float MaxY);
     void BuildShallowWater(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
     void AddDistrictLabels(const TArray<TSharedPtr<FJsonValue>>& Districts, float MinX, float MinY, float MaxX, float MaxY);
