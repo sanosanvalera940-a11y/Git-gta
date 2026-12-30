@@ -16,6 +16,7 @@ class VODKAPORT_API AVPWorldBlockout : public AActor
 public:
     AVPWorldBlockout();
     virtual void BeginPlay() override;
+    void TryInteract();
 
 private:
     UPROPERTY()
@@ -24,11 +25,16 @@ private:
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
 
+    UPROPERTY()
+    TObjectPtr<UBoxComponent> CurrentObjectiveTrigger;
+
     void AddBlock(const FVector& Location, const FVector& Scale);
     void AddObjectiveTrigger(FName ObjectiveId, const FVector& Location);
     void BuildDistrict();
 
     UFUNCTION()
+    void HandleObjectiveEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
     void HandleObjectiveOverlap(
         UPrimitiveComponent* OverlappedComponent,
         AActor* OtherActor,
