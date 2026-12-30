@@ -29,3 +29,19 @@ The existing project research identifies Prologue as the first playable story mi
 - Full map boundaries, coordinates, interiors and district traversal: requires official map/guide access and direct game research.
 - Detailed vehicle catalog, physics, police behavior and AI schedules: not yet exhaustively documented.
 - Android target is an original adaptation, not an unofficial distribution of Rockstar game content.
+
+
+## Leonida map dataset research — 2026-12-30
+- Found the public `fbritoferreira/gta6` Open GTA 6 Map repository. Its README publishes raw JSON vector datasets for land/coastline, surface polygons, roads, railways, districts, categories and named locations.
+- The repository's own LICENSE says its data and original material are CC BY 4.0 and gives the required attribution; it explicitly excludes Rockstar-owned names/logos/game map artwork/screenshots from that licence.
+- Inspected the raw data directly: land is 762 polygon features / 2,116 rings / about 31k points; roads are 6,337 LineStrings across street/minor/highway/main; district dataset contains 10 labelled areas.
+- For the first mobile runtime pass, retained coastline polygons and only highway/main road classes, simplified with Ramer–Douglas–Peucker (coastline tolerance 0.12 source map units, road tolerance 0.35, district tolerance 0.2). Derived data retains original map coordinates and includes attribution and transformation notes.
+- No public, independently verified, licensed FBX/OBJ/GLB/Unreal project containing the full Rockstar 3D world was established in this search. The usable result is vector source data, not a ready-made 3D environment.
+- Rockstar's official Leonida printable map is reported available from its GTA VI downloads page, but it is copyrighted artwork; use as visual/geographic reference only, not redistribute or convert into an in-game texture without permission.
+- The vector source supplies no elevation/DEM, buildings, interior meshes, collision or authored streaming cells. Current UE generator creates flat land and major-road meshes only. Community positions should be treated as a fan-map reconstruction, not Rockstar-certified coordinates.
+
+### Data sources
+- Open GTA 6 Map repository and CC BY 4.0 licence: https://github.com/fbritoferreira/gta6
+- Dataset files: https://gta6.fbritoferreira.com/data/land.json ; https://gta6.fbritoferreira.com/data/roads.json ; https://gta6.fbritoferreira.com/data/rails.json ; https://gta6.fbritoferreira.com/data/districts.json
+- Official Rockstar GTA VI downloads/media: https://www.rockstargames.com/VI/media
+- Independent description of community map and official map references: https://gtadb.gg/map/
