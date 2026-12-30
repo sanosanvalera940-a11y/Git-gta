@@ -45,3 +45,12 @@ The existing project research identifies Prologue as the first playable story mi
 - Dataset files: https://gta6.fbritoferreira.com/data/land.json ; https://gta6.fbritoferreira.com/data/roads.json ; https://gta6.fbritoferreira.com/data/rails.json ; https://gta6.fbritoferreira.com/data/districts.json
 - Official Rockstar GTA VI downloads/media: https://www.rockstargames.com/VI/media
 - Independent description of community map and official map references: https://gtadb.gg/map/
+
+
+## Native Android port access audit — 2026-12-30
+- Confirmed against Rockstar's 2026-11-19 launch announcement and its 2026-11-18 platform support article: the officially listed GTA VI platforms are PlayStation 5 and Xbox Series X|S; no Android or PC version is listed in the reviewed platform source.
+- Audited the Git-gta repository: no Rockstar source code, original engine build environment, official Android SDK, proprietary game asset package, mission scripts, or porting authorization is present.
+- The repository's Kotlin launcher, local MP4, Godot 4.8 adaptation and UE 5.9 scaffold are separate project components; neither engine scaffold is verified as the original game's engine.
+- Decision: a genuine native Android port is blocked pending written rights-holder authorization and licensed source/build/assets. This is a public-source audit, not proof that private developer materials cannot exist.
+- Added `ORIGINAL_GAME_ACCESS.md`, `PORTING_ROADMAP.md`, `MISSION_PORT_STATUS.md`, and technical research files under `Research/GTA_VI/`.
+- Corrected the Unreal structural validator: its previous newline check searched for the literal characters `\\n` instead of matching whitespace. The corrected validator run passed on commit `d4e728839068eccfeed46f526b00d55df424c3c4`.
