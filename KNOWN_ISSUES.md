@@ -17,3 +17,10 @@ Updated: 2026-12-30
 11. The existing Godot prototype remains placeholder-quality and has not been replaced by a tested UE build.
 12. Full YouTube walkthrough playback was not available; research uses metadata and written guide cross-checks, with limitations recorded in Research/GTA_VI/video_review_log.md.
 13. UE 5.9 Android toolchain must be verified using the exact installed engine's Turnkey setup before packaging.
+
+14. Leonida runtime generator is new source code and is not UE-compiled. Verify UHT/compiler compatibility, procedural mesh rendering and Android file staging.
+15. Current Leonida terrain is a flat 50 m cell grid derived from community coastline vectors; it is not an elevation-accurate landscape or a complete 3D city.
+16. The first road layer contains only highway/main lines. Local streets, minor roads, railway geometry, detailed bridges and water-surface polygons are not yet generated.
+17. The 10 district outlines/centres are community dataset labels; official region boundaries for Grassrivers and Mount Kalaga have not been verified from the vector file.
+18. Runtime data loading depends on Content/LeonidaData being staged as non-UFS on Android; packaged-path behaviour is not tested.
+19. No licensed full 3D reconstruction/FBX/OBJ/GLB of the complete GTA VI world was verified. The imported CC BY dataset is 2D vector geometry only.
