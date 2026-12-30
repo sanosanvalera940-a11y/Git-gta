@@ -3,6 +3,7 @@
 #include "VPPlayerController.h"
 #include "VPWorldBlockout.h"
 #include "VPMainMenuWidget.h"
+#include "VPCinematicDirector.h"
 #include "GameFramework/PlayerStart.h"
 #include "GameFramework/PlayerController.h"
 #include "Blueprint/UserWidget.h"
@@ -47,8 +48,23 @@ void AVPGameMode::BeginPlay()
 void AVPGameMode::PostLogin(APlayerController* NewPlayer)
 {
     Super::PostLogin(NewPlayer);
-    if (!NewPlayer) return;
+    if (!NewPlayer || !GetWorld()) return;
 
+    // Every fresh app launch plays the intro before the main menu.
+    AVPCinematicDirector* Director = GetWorld()->SpawnActor<AVPCinematicDirector>();
+    if (Director)
+    {
+        Director->BeginIntro(NewPlayer);
+    }
+    else
+    {
+        ShowMainMenu(NewPlayer);
+    }
+}
+
+void AVPGameMode::ShowMainMenu(APlayerController* NewPlayer)
+{
+    if (!NewPlayer) return;
     UVPMainMenuWidget* Menu = CreateWidget<UVPMainMenuWidget>(NewPlayer, UVPMainMenuWidget::StaticClass());
     if (!Menu) return;
 
