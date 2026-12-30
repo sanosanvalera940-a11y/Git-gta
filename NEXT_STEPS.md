@@ -1,24 +1,23 @@
-# Next steps
+# Next Steps
 
-Updated: 2026-12-30
+## Archive audit blocker
+1. Provide the Vodka Continued 1.1.4 ZIP or an accessible official download path.
+2. Obtain publisher SHA256SUMS.txt and verify the ZIP hash before extraction.
+3. Extract to an isolated directory and generate a recursive file inventory without executing binaries.
+4. Inspect PE/ELF headers, imports, manifests, signatures, strings and package metadata statically.
+5. Retrieve source archive/repository and review dependency licenses.
+6. Confirm rights to use and port the underlying game data/runtime.
 
-## Immediate
-- Validate the new Unreal C++ module and ProceduralMeshComponent world generator against Unreal Engine 5.9.
-- Confirm Android staging and runtime loading of Content/LeonidaData/leonida_vector_map.json.
-- Add terrain elevation and regional topography only after a source with documented georeferencing is found.
-- Create a persistent boot level and set it as the default map.
-- Add UMG touch controls (left movement stick, right camera region, action buttons) and Enhanced Input mappings.
-- Extend the vector-derived Leonida base with local roads, detailed water, bridges and original modular city buildings; the current land/major-road mesh is only the first geographic layer.
-- Keep current Kotlin MP4 intro as the launch sequence until UE integration is stable.
+## Android work
+1. Continue the existing Kotlin/Godot Android prototype, accurately labelled as a prototype.
+2. Implement device profiles, render scaling, LOD and profiling instrumentation.
+3. Test the combined APK on physical ARM64 phones and Bluetooth/DualSense controllers.
+4. Attempt original-runtime porting only if authorized source, dependencies, build tooling and rights are available.
 
-## After the first UE build
-- Add mission data assets and a deterministic objective state machine.
-- Implement the first original Lucia-focused chapter using only verified broad beats from public sources.
-- Add Jason as a second playable character only after the character-switch/save-state architecture is tested.
-- Add a drivable vehicle using Chaos Vehicles and a small test track.
-- Add NPC AI with NavMesh and a small population budget.
-- Add Sequencer scenes with seamless possession/camera handoff.
-- Profile ARM64 Android builds on target hardware; tune Low/Medium/High profiles from measurements.
-
-## Continuation rule
-Read DEVELOPMENT_STATUS.md, BUILD_STATUS.md, KNOWN_ISSUES.md and AUTONOMOUS_TASK_QUEUE.md before starting a new development session. Continue from the first unfinished task; do not restart from zero.
+## Acceptance gates
+- Publisher checksum matches the archive.
+- Static extraction report inventories all files and hashes.
+- Engine/runtime identification is supported by source/binary evidence.
+- Licenses and platform constraints are documented.
+- ARM64 Android build and physical-device launch/gameplay tests pass.
+- Performance and thermal claims are supported by reproducible measurements.
