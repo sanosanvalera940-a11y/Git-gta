@@ -1,28 +1,20 @@
 # Engine Analysis
 
-## Findings
-
-### VODKA PORT 0.1 (this repository)
+## Current repository
 - Engine: Godot 4.8.
-- Project entry: `godot/project.godot`, main scene `res://Main.tscn`.
-- Renderer configuration: Godot mobile renderer.
-- Gameplay: GDScript in `godot/main.gd`, procedural meshes and placeholder NPCs.
-- Android integration: Godot project exported as an Android AAR, embedded in a Kotlin launcher app.
-- Build: GitHub Actions workflow `.github/workflows/android.yml`.
+- Project: `godot/project.godot`, main scene `res://Main.tscn`.
+- Renderer: Godot mobile renderer.
+- Logic: GDScript in `godot/main.gd`.
+- Android packaging: Godot exported as Android AAR, embedded in Kotlin launcher.
+- Build workflow: `.github/workflows/android.yml`.
 
-### Upstream Vodka Continued 1.1.4
-- Target package is Windows x64, with a separate Linux x86_64 package.
-- Release notes describe a Native renderer and a Legacy renderer, Windows graphics-driver dependencies, DLSS/FSR/XeSS and PC GPU support.
-- The release notes do not disclose a complete engine architecture or establish that the game engine source is included in the 37 MiB archive.
-- Engine identity and internals remain **unverified** until the archive/source code is actually retrieved and inspected.
+## Upstream Vodka Continued 1.1.4
+- Release targets Windows x64 and Linux x86_64.
+- Release notes describe Native and Legacy renderers, PC GPU features DLSS/FSR/XeSS and Windows driver requirements.
+- Public release metadata does not prove which engine source/runtime is included or disclose its architecture.
+- Engine identity, executable imports, resource formats, loader, physics, animation, AI, audio and threading internals remain unverified until the package/source is retrieved and inspected.
 
-## Android port implications
+## Android implications
+Windows x64 PE binaries are not Android ARM64 native libraries. A compatibility wrapper is not a native port and does not solve renderer/API, dependency, memory, input, asset licensing or platform integration. Viable source-level porting requires authorized source code, build system, dependency licenses and a mobile backend.
 
-A Windows x64 executable cannot run natively as an Android ARM64 application. A compatibility layer/emulator is not a real native port and does not solve proprietary console game data, graphics APIs, input, memory or licensing. The credible route is an authorized source-level engine port or an authorized Android runtime from the rights holder.
-
-## Required evidence to proceed
-1. Retrieved archive and verified SHA-256.
-2. Static file inventory and PE/ELF metadata.
-3. Source tree and build manifests, if source is provided.
-4. Dependency inventory and licenses.
-5. Confirmation of rights to port/distribute runtime and game data.
+Do not assume Unreal Engine or claim engine-specific porting work without binary/source evidence.
