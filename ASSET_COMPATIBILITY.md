@@ -1,22 +1,17 @@
 # Asset Compatibility
 
-## Asset inventory result
+## Audit result
+No original GTA VI assets were identified in the current Android repository. The Vodka Continued Windows ZIP was not downloaded, so its internal contents are unknown.
 
-No original GTA VI assets were identified in the current Android repository audit. The upstream Windows archive was not downloaded, so its internal assets remain unknown.
-
-| Asset/system | Original GTA VI data in current repo? | Android reuse |
+| Resource | Present in this repo? | Reuse status |
 |---|---:|---|
-| Lucia / Jason models | No | None available |
-| Leonida / Vice City map | No | None available |
-| Original vehicles | No | None available |
-| Original NPCs / police | No | None available |
-| Original mission scripts | No | None available |
-| Original cutscenes / dialogue | No | None available |
-| Original animation / facial rigs | No | None available |
-| Original sound / music | No | None available |
-| Godot prototype geometry/NPC placeholders | Yes | Already used by Godot Android project |
-| intro.mp4 | Yes, bundled in app resources | Used by launcher |
+| Lucia/Jason original models | No | Not available |
+| Leonida/Vice City map | No | Not available |
+| Original vehicles/NPCs/police | No | Not available |
+| Original mission scripts/cutscenes/dialogue | No | Not available |
+| Original animation/facial rigs | No | Not available |
+| Original audio/music | No | Not available |
+| Godot procedural placeholder geometry/NPCs | Yes | Used by prototype |
+| intro.mp4 | Bundled in Android resources | Included in launcher build |
 
-## Compatibility requirements
-
-For any authorized asset delivery, record source, license/permission, file format, size, hashes, dependencies, import settings and target-device memory budget. Convert only through documented/legal tools. Do not bypass encryption, DRM or access controls.
+For any authorized asset delivery, record provenance, permission/license, format, size, hash, dependencies, import settings and mobile memory budget. Do not bypass encryption, DRM or access controls.
