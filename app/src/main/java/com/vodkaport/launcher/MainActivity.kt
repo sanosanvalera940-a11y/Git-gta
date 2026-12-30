@@ -1,6 +1,7 @@
 package com.vodkaport.launcher
 
 import android.net.Uri
+import android.content.Intent
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -56,6 +57,14 @@ class MainActivity : ComponentActivity() {
 
     private fun launchConfiguredGame(packageName: String): String {
         if (packageName.isBlank()) return "Сначала укажите package name совместимой игры в Settings."
+        if (packageName == "com.vodkaport.game3d") {
+            return try {
+                startActivity(Intent(this, GodotGameActivity::class.java))
+                "Запуск встроенной 3D-миссии."
+            } catch (e: Exception) {
+                "Не удалось открыть 3D-миссию: ${e.localizedMessage ?: "неизвестная ошибка"}"
+            }
+        }
         return try {
             val launch = packageManager.getLaunchIntentForPackage(packageName)
                 ?: return "Приложение не найдено или не имеет стартового экрана."
@@ -251,7 +260,7 @@ private fun SettingsPage(
         .verticalScroll(androidx.compose.foundation.rememberScrollState())) {
         Text("SETTINGS", color = Pink, fontSize = 26.sp, fontWeight = FontWeight.Black)
         Spacer(Modifier.height(12.dp))
-        Text("Package name совместимой игры", color = White, fontSize = 13.sp)
+        Text("Package name (com.vodkaport.game3d — встроенная 3D-миссия)", color = White, fontSize = 13.sp)
         OutlinedTextField(gamePackage, onPackageChange, Modifier.fillMaxWidth(),
             placeholder = { Text("например: com.example.game") }, singleLine = true)
         Spacer(Modifier.height(12.dp))
