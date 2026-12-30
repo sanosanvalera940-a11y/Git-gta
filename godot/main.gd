@@ -204,6 +204,129 @@ func _play_prologue_cutscene() -> void:
 	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
 	_show_hint("Кат-сцена завершена. Подойди к сокамернице и нажми × / ВЗАИМОДЕЙСТВИЕ.")
 
+func _setup_world_environment() -> void:
+	# Explicit lighting is mandatory on Android's Mobile renderer. Without a
+	# WorldEnvironment and lights the procedural StandardMaterial surfaces look black.
+	var world := WorldEnvironment.new()
+	world.name = "LeonidaWorldEnvironment"
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.055, 0.12, 0.22)
+	sky_material.sky_horizon_color = Color(0.78, 0.56, 0.39)
+	sky_material.ground_bottom_color = Color(0.035, 0.045, 0.065)
+	sky_material.ground_horizon_color = Color(0.22, 0.18, 0.16)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.68, 0.78)
+	environment.ambient_light_energy = 0.85
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.15
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+	world.environment = environment
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.name = "Warm_South_Florida_Sun"
+	sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
+	sun.light_color = Color(1.0, 0.78, 0.62)
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
+	add_child(sun)
+	var fill := OmniLight3D.new()
+	fill.name = "Soft_Camera_Fill"
+	fill.position = Vector3(0, 8, 3)
+	fill.light_color = Color(0.58, 0.72, 1.0)
+	fill.light_energy = 1.0
+	fill.omni_range = 30.0
+	add_child(fill)
+
+func _add_area_light(label: String, position: Vector3, color: Color, energy: float = 1.2) -> void:
+	var light := OmniLight3D.new()
+	light.name = label
+	light.position = position
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = 10.0
+	light.shadow_enabled = false
+	level_root.add_child(light)
+
+func _add_detail_box(label: String, position: Vector3, size: Vector3, color: Color) -> void:
+	_add_box(label, position, size, color)
+
+func _add_prison_details() -> void:
+	# Hamlet Correctional: institutional teal paint, barred glass, bunks,
+	# steel furniture, fluorescent fixtures and a common-room sightline.
+	_add_box("Prison_Back_Teal", Vector3(0, 2.2, -13.55), Vector3(27, 4.4, 0.25), Color(0.22, 0.34, 0.34))
+	_add_box("Prison_Left_Teal", Vector3(-13.55, 2.2, 0), Vector3(0.25, 4.4, 27), Color(0.25, 0.36, 0.35))
+	_add_box("Prison_Right_Teal", Vector3(13.55, 2.2, 0), Vector3(0.25, 4.4, 27), Color(0.25, 0.36, 0.35))
+	_add_box("Cell_Window_Glass", Vector3(-4, 2.55, -13.36), Vector3(4.0, 1.5, 0.08), Color(0.19, 0.34, 0.39))
+	_add_box("Window_Mullion", Vector3(-4, 2.55, -13.28), Vector3(0.08, 1.55, 0.12), Color(0.62, 0.66, 0.63))
+	_add_box("Bunk_Mattress_A", Vector3(-4, 1.05, -3), Vector3(2.9, 0.22, 1.0), Color(0.55, 0.59, 0.57))
+	_add_box("Bunk_Frame_A", Vector3(-4, 0.62, -3), Vector3(3.05, 0.12, 1.1), Color(0.13, 0.17, 0.19))
+	_add_box("Bunk_Mattress_B", Vector3(4, 1.05, 3), Vector3(2.9, 0.22, 1.0), Color(0.49, 0.54, 0.52))
+	_add_box("Cell_Table", Vector3(4, 0.92, -2), Vector3(1.7, 0.12, 1.3), Color(0.28, 0.23, 0.19))
+	_add_box("Cell_Table_Leg1", Vector3(3.35, 0.45, -2.45), Vector3(0.1, 0.9, 0.1), Color(0.16, 0.18, 0.18))
+	_add_box("Cell_Table_Leg2", Vector3(4.65, 0.45, -2.45), Vector3(0.1, 0.9, 0.1), Color(0.16, 0.18, 0.18))
+	_add_box("Cell_Locker", Vector3(-7.0, 1.2, 1.5), Vector3(1.1, 2.4, 0.8), Color(0.19, 0.27, 0.29))
+	_add_box("Ceiling_Fluorescent", Vector3(0, 3.72, 0), Vector3(4.5, 0.08, 0.35), Color(0.83, 0.88, 0.78))
+	_add_area_light("Prison_Fluorescent_Light", Vector3(0, 3.35, 0), Color(0.72, 0.86, 0.82), 1.45)
+
+func _add_corridor_details() -> void:
+	_add_box("Corridor_Floor_Inlay", Vector3(0, 0.015, 0), Vector3(5.5, 0.025, 25), Color(0.29, 0.34, 0.34))
+	for z in [-9.0, -3.0, 3.0, 9.0]:
+		_add_box("Corridor_Light_" + str(z), Vector3(0, 3.75, z), Vector3(3.2, 0.08, 0.35), Color(0.82, 0.86, 0.76))
+		_add_area_light("Corridor_Lamp_" + str(z), Vector3(0, 3.35, z), Color(0.75, 0.86, 0.82), 0.9)
+	_add_box("Office_Glass", Vector3(0, 2.0, -11.7), Vector3(5.5, 2.0, 0.08), Color(0.23, 0.39, 0.42))
+	_add_box("Office_Desk", Vector3(0, 0.85, -9.0), Vector3(4.0, 0.18, 1.3), Color(0.33, 0.24, 0.19))
+	_add_box("Office_Chair", Vector3(-2.2, 0.55, -9.0), Vector3(0.8, 1.1, 0.8), Color(0.17, 0.21, 0.22))
+	_add_area_light("Counselor_Office_Light", Vector3(0, 3.0, -9.0), Color(1.0, 0.82, 0.65), 1.1)
+
+func _add_moneyshift_details() -> void:
+	# Payday Loans / MoneyShift: narrow retail interior, glass teller barrier,
+	# service counter, branded color accents, fluorescent panels and street frontage.
+	_add_box("MoneyShift_BackWall", Vector3(0, 2.2, -13.5), Vector3(27, 4.4, 0.3), Color(0.22, 0.27, 0.29))
+	_add_box("MoneyShift_Sign", Vector3(0, 3.35, -13.28), Vector3(7.5, 0.8, 0.12), Color(0.13, 0.48, 0.43))
+	_add_box("MoneyShift_Sign_LetterBand", Vector3(0, 3.35, -13.18), Vector3(6.7, 0.12, 0.06), Color(0.94, 0.72, 0.34))
+	_add_box("Teller_Glass", Vector3(0, 2.15, -7.65), Vector3(8.8, 1.55, 0.08), Color(0.24, 0.43, 0.48))
+	_add_box("Teller_Glass_Frame", Vector3(0, 2.15, -7.58), Vector3(9.0, 0.09, 0.12), Color(0.62, 0.66, 0.63))
+	_add_box("Counter_Top", Vector3(0, 1.38, -5.0), Vector3(10.2, 0.16, 1.35), Color(0.18, 0.22, 0.22))
+	_add_box("Counter_Front", Vector3(0, 0.67, -4.55), Vector3(10.0, 1.25, 0.22), Color(0.36, 0.25, 0.18))
+	_add_box("Queue_Railing_Left", Vector3(-5.4, 0.55, 0), Vector3(0.12, 1.1, 5.0), Color(0.64, 0.52, 0.33))
+	_add_box("Queue_Railing_Right", Vector3(5.4, 0.55, 0), Vector3(0.12, 1.1, 5.0), Color(0.64, 0.52, 0.33))
+	_add_box("Retail_Floor_Rug", Vector3(0, 0.025, 2), Vector3(7.5, 0.03, 4.0), Color(0.29, 0.27, 0.24))
+	for x in [-4.5, 0.0, 4.5]:
+		_add_box("Retail_Ceiling_Panel_" + str(x), Vector3(x, 3.75, 0), Vector3(2.8, 0.08, 1.0), Color(0.86, 0.88, 0.8))
+		_add_area_light("Retail_Light_" + str(x), Vector3(x, 3.3, 0), Color(1.0, 0.88, 0.72), 1.0)
+	_add_box("Window_Left", Vector3(-10, 2.0, 13.55), Vector3(4.0, 1.5, 0.08), Color(0.18, 0.37, 0.42))
+	_add_box("Window_Right", Vector3(10, 2.0, 13.55), Vector3(4.0, 1.5, 0.08), Color(0.18, 0.37, 0.42))
+
+func _add_alley_details() -> void:
+	# Narrow service lane behind pastel South Florida storefronts.
+	_add_box("Alley_Asphalt", Vector3(0, -0.02, 0), Vector3(13.5, 0.04, 25), Color(0.12, 0.14, 0.16))
+	_add_box("Left_Pastel_Storefront", Vector3(-10.2, 3.0, -1.0), Vector3(6.0, 6.0, 25), Color(0.49, 0.34, 0.31))
+	_add_box("Right_Pastel_Storefront", Vector3(10.2, 3.0, -1.0), Vector3(6.0, 6.0, 25), Color(0.31, 0.40, 0.43))
+	for z in [-8.0, 0.0, 8.0]:
+		_add_box("Alley_Neon_Left_" + str(z), Vector3(-6.95, 2.8, z), Vector3(0.08, 0.22, 2.8), Color(0.95, 0.36, 0.49))
+		_add_box("Alley_Neon_Right_" + str(z), Vector3(6.95, 2.8, z), Vector3(0.08, 0.22, 2.8), Color(0.22, 0.72, 0.82))
+		_add_area_light("Alley_Lamp_" + str(z), Vector3(0, 3.4, z), Color(0.54, 0.73, 1.0), 0.7)
+	_add_box("Dumpster", Vector3(-5.2, 0.65, -5.0), Vector3(2.2, 1.3, 1.3), Color(0.16, 0.31, 0.25))
+	_add_box("Loading_Door", Vector3(6.7, 1.7, -10.0), Vector3(0.15, 3.2, 4.0), Color(0.19, 0.24, 0.26))
+	_add_box("Fire_Escape_Landing", Vector3(-6.7, 2.4, 4.0), Vector3(0.8, 0.12, 4.0), Color(0.15, 0.18, 0.2))
+
+func _add_coffee_shop_details() -> void:
+	# Low-rise Miami-style corner cafe, striped awning, glass frontage and street furniture.
+	_add_box("Cafe_Facade", Vector3(0, 1.85, -11.0), Vector3(9.0, 3.7, 3.8), Color(0.72, 0.54, 0.39))
+	_add_box("Cafe_Glass_Front", Vector3(0, 1.65, -8.98), Vector3(6.8, 2.5, 0.08), Color(0.20, 0.43, 0.48))
+	_add_box("Cafe_Door", Vector3(3.45, 1.2, -8.92), Vector3(0.75, 2.4, 0.12), Color(0.28, 0.22, 0.18))
+	_add_box("Cafe_Striped_Awning", Vector3(0, 3.05, -8.45), Vector3(10.2, 0.38, 1.25), Color(0.91, 0.62, 0.34))
+	_add_box("Cafe_Sign", Vector3(0, 3.55, -12.98), Vector3(5.2, 0.6, 0.16), Color(0.19, 0.38, 0.35))
+	_add_box("Cafe_Terrace_Table", Vector3(-4.2, 0.82, -5.4), Vector3(1.2, 0.12, 1.2), Color(0.30, 0.22, 0.18))
+	_add_box("Cafe_Terrace_Chair", Vector3(-5.5, 0.48, -5.4), Vector3(0.55, 0.95, 0.55), Color(0.18, 0.23, 0.24))
+	_add_box("Street_Palm_Trunk", Vector3(10.5, 2.3, -3.0), Vector3(0.55, 4.6, 0.55), Color(0.39, 0.29, 0.19))
+	_add_area_light("Cafe_Warm_Interior", Vector3(0, 2.7, -10.0), Color(1.0, 0.66, 0.39), 1.4)
+
 func _move_player(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if move_touch.length() > 0.08:
@@ -486,6 +609,7 @@ func _build_stage() -> void:
 
 	match stage:
 		0:
+			_add_prison_details()
 			_add_box("Bunk", Vector3(-4, 0.55, -3), Vector3(3.2, 1.1, 1.2), Color(0.34, 0.39, 0.44))
 			_add_box("Bunk2", Vector3(4, 0.55, 3), Vector3(3.2, 1.1, 1.2), Color(0.34, 0.39, 0.44))
 			_add_box("Bars", Vector3(0, 1.6, -6.5), Vector3(8, 3.2, 0.18), Color(0.55, 0.62, 0.67))
@@ -493,6 +617,7 @@ func _build_stage() -> void:
 			goal = Vector3(4, 0, -2)
 			player.position = Vector3(-4, 0.1, 5)
 		1:
+			_add_corridor_details()
 			_add_box("HallPartitionA", Vector3(-8, 1.3, 0), Vector3(0.4, 2.6, 24), Color(0.34, 0.4, 0.46))
 			_add_box("HallPartitionB", Vector3(8, 1.3, 0), Vector3(0.4, 2.6, 24), Color(0.34, 0.4, 0.46))
 			_add_box("OfficeDoor", Vector3(0, 1.3, -11), Vector3(4, 2.6, 0.25), Color(0.45, 0.33, 0.28))
@@ -501,6 +626,7 @@ func _build_stage() -> void:
 			goal = Vector3(0, 0, -10)
 			player.position = Vector3(0, 0.1, 7)
 		2, 3, 4:
+			_add_moneyshift_details()
 			_add_box("StoreCounter", Vector3(0, 0.65, -5), Vector3(10, 1.3, 1.1), Color(0.45, 0.3, 0.22))
 			_add_box("CashierWall", Vector3(0, 2, -8), Vector3(12, 4, 0.3), Color(0.45, 0.38, 0.34))
 			_add_box("DisplayShelf", Vector3(-8, 1, -2), Vector3(1, 2, 8), Color(0.3, 0.34, 0.39))
@@ -508,6 +634,7 @@ func _build_stage() -> void:
 			goal = Vector3(0, 0, -5)
 			player.position = Vector3(0, 0.1, 7)
 		5:
+			_add_alley_details()
 			_add_box("AlleyWallA", Vector3(-7, 2, 0), Vector3(0.5, 4, 24), Color(0.28, 0.31, 0.34))
 			_add_box("AlleyWallB", Vector3(7, 2, 0), Vector3(0.5, 4, 24), Color(0.34, 0.29, 0.3))
 			_add_box("Garage", Vector3(4.5, 1.6, -11), Vector3(5, 3.2, 2), Color(0.43, 0.38, 0.32))
@@ -520,6 +647,7 @@ func _build_stage() -> void:
 			level_root.add_child(police)
 			police_active = true
 		6:
+			_add_coffee_shop_details()
 			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
 			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
 			_add_box("CafeWindow", Vector3(0, 1.8, -8.85), Vector3(4, 1.3, 0.12), Color(0.2, 0.55, 0.62))
