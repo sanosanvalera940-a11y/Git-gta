@@ -38,3 +38,14 @@ Last updated: 2026-12-30
 2. If the SDK setup now passes, fix the next concrete build failure and rerun.
 3. Audit remaining source files and update `ALL_FILES_INVENTORY.md` with per-file content-audit evidence; do not mark absent Rockstar assets as inspected.
 4. Keep the original-game runtime blocker explicit until lawful original runtime/source access and a viable Android ARM64 porting path exist.
+
+## 2026-12-30 continuation — real Android play path
+
+- Added a dedicated **GTA VI • XBOX REMOTE PLAY** entry to the Android launcher. It opens Microsoft's official `https://www.xbox.com/remoteplay` flow in the user's browser.
+- Updated the About screen to state the exact limitation: this streams the game from the user's own Xbox Series X|S; it is not a native Android GTA VI port.
+- Requirements: an Xbox Series X|S with GTA VI installed, Microsoft account, Remote Features enabled on the console, compatible Android browser/device, supported controller, and stable network. Microsoft's current guidance lists Android compatibility and recommends 5 GHz Wi-Fi or mobile data; its remote-play page describes console streaming to phones/tablets. See https://www.xbox.com/en-GB/consoles/remote-play and https://www.xbox.com/en-GB/xbox-on-mobile/.
+- Launcher code commit: `c637c533590ec79c0aaf49146a9b595201f288e0`.
+- About-screen clarification commit: `3d7d6a33c3551bc3244b866607291597bbddfaae`.
+- This is the only currently evidenced practical route to playing the original game on Android without pretending that the unported community runtime is a native mobile port. If the user has no Xbox Series console/game, this route cannot provide access to GTA VI.
+- Android CI runs `52737522123` and `52737476684` were still in the Godot AAR export job's SDK installation step at the last check. No APK artifact is confirmed. The new launcher commits trigger fresh CI runs; inspect them before offering an APK.
+
