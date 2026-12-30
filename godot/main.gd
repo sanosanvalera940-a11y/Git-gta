@@ -65,7 +65,10 @@ func _ready() -> void:
 	_create_hud()
 	_build_stage()
 	_update_hud()
-	call_deferred("_play_prologue_cutscene")
+	# Wait until the first frame is actually presented before starting the
+	# opening cinematic. This avoids racing Android's initial Surface setup.
+	await get_tree().process_frame
+	await _play_prologue_cutscene()
 
 func _process(delta: float) -> void:
 	if player == null:
@@ -236,6 +239,112 @@ func _play_prologue_cutscene() -> void:
 	cutscene_title.text = "LUCIA"
 	await get_tree().create_timer(1.2).timeout
 	_finish_cutscene_fallback()
+
+
+func _play_mission_intro_cutscene() -> void:
+	if stage <= 0 or stage >= stage_title.size() or not is_instance_valid(player) or not is_instance_valid(camera):
+		return
+	cutscene_active = true
+	move_touch = Vector2.ZERO
+	look_delta = Vector2.ZERO
+	player.velocity = Vector3.ZERO
+	mission_label.visible = false
+	hint_label.visible = false
+	stick.visible = false
+
+	# Explicitly make the game camera current before drawing the cinematic layer.
+	camera.make_current()
+	camera.current = true
+	var saved_camera_position := camera.position
+	var saved_camera_rotation := camera.rotation
+	var saved_pivot_rotation := camera_pivot.rotation
+	var saved_fov := camera.fov
+	camera.position = Vector3(0.0, 1.35, 3.65)
+	camera.rotation = Vector3(-0.16, 0.0, 0.0)
+	camera.fov = 48.0
+
+	cutscene_layer = CanvasLayer.new()
+	cutscene_layer.layer = 30
+	add_child(cutscene_layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.0, 0.0, 0.38)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cutscene_layer.add_child(shade)
+	var top_bar := ColorRect.new()
+	top_bar.color = Color(0.0, 0.0, 0.0, 0.82)
+	top_bar.anchor_right = 1.0
+	top_bar.offset_bottom = 54.0
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cutscene_layer.add_child(top_bar)
+	var bottom_bar := ColorRect.new()
+	bottom_bar.color = Color(0.0, 0.0, 0.0, 0.82)
+	bottom_bar.anchor_top = 1.0
+	bottom_bar.anchor_right = 1.0
+	bottom_bar.offset_top = -108.0
+	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cutscene_layer.add_child(bottom_bar)
+
+	cutscene_title = Label.new()
+	cutscene_title.position = Vector2(28.0, 15.0)
+	cutscene_title.add_theme_font_size_override("font_size", 19)
+	cutscene_title.add_theme_color_override("font_color", Color(0.98, 0.48, 0.68))
+	cutscene_layer.add_child(cutscene_title)
+	cutscene_subtitle = Label.new()
+	cutscene_subtitle.anchor_left = 0.07
+	cutscene_subtitle.anchor_right = 0.92
+	cutscene_subtitle.anchor_top = 1.0
+	cutscene_subtitle.offset_top = -86.0
+	cutscene_subtitle.offset_bottom = -22.0
+	cutscene_subtitle.add_theme_font_size_override("font_size", 20)
+	cutscene_subtitle.add_theme_color_override("font_color", Color.WHITE)
+	cutscene_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cutscene_layer.add_child(cutscene_subtitle)
+
+	var titles := [
+		"",
+		"HAMLET CORRECTIONAL  /  PRISON CORRIDOR",
+		"VICE CITY  /  PAYDAY LOANS",
+		"PAYDAY LOANS  /  THE TAKE",
+		"PAYDAY LOANS  /  STRUGGLE",
+		"VICE CITY  /  THE GETAWAY",
+		"VICE CITY  /  COFFEE SHOP",
+		"PROLOGUE  /  CONSEQUENCES"
+	]
+	var lines := [
+		"",
+		"CO WILSON ведёт Люсию по тюремному коридору. Впереди — кабинет консультанта.",
+		"Позже. Люсия и её напарник входят в MoneyShift. План ограбления начинается.",
+		"Кассир отступает за стойку. Люсия требует деньги.",
+		"Ситуация выходит из-под контроля. Начинается борьба за свободу.",
+		"Снаружи уже слышны сирены. Люсия должна выбраться из переулка.",
+		"У кофейни всё выглядит спокойно, но это затишье перед развязкой.",
+		"Последствия ограбления настигли Люсию. История продолжается."
+	]
+	cutscene_title.text = titles[stage]
+	cutscene_subtitle.text = lines[stage]
+	var fade := create_tween()
+	fade.tween_property(shade, "color:a", 0.14, 0.55)
+	var move_camera := create_tween()
+	move_camera.tween_property(camera, "position", Vector3(0.9, 1.55, 3.1), 1.15)
+	move_camera.parallel().tween_property(camera, "fov", 43.0, 1.15)
+	await get_tree().create_timer(2.65).timeout
+
+	if is_instance_valid(cutscene_layer):
+		cutscene_layer.queue_free()
+	camera.position = saved_camera_position
+	camera.rotation = saved_camera_rotation
+	camera_pivot.rotation = saved_pivot_rotation
+	camera.fov = saved_fov
+	camera.make_current()
+	cutscene_active = false
+	if is_instance_valid(mission_label):
+		mission_label.visible = true
+	if is_instance_valid(hint_label):
+		hint_label.visible = true
+	if is_instance_valid(stick):
+		stick.visible = true
+	_show_hint(objective_text[stage])
 
 
 func _create_cutscene_lucia(at: Vector3) -> Node3D:
@@ -1252,12 +1361,14 @@ func _finish_prologue() -> void:
 
 func _advance_stage(message: String) -> void:
 	_show_hint(message)
-	await get_tree().create_timer(1.25).timeout
+	await get_tree().create_timer(1.0).timeout
 	stage = mini(stage + 1, 7)
 	if stage == 4:
 		qte_count = 0
 	_build_stage()
 	_update_hud()
+	# Every new chapter/mission gets its own visible intro before control returns.
+	await _play_mission_intro_cutscene()
 
 func _show_hint(message: String) -> void:
 	hint_label.text = message
