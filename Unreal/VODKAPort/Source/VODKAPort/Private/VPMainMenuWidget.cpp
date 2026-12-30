@@ -1,5 +1,6 @@
 #include "VPMainMenuWidget.h"
 #include "VPMissionSubsystem.h"
+#include "VPObjectiveHUDWidget.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
@@ -90,6 +91,11 @@ void UVPMainMenuWidget::StartSelectedMode(bool bFreeMode)
         PC->SetShowMouseCursor(false);
         PC->SetIgnoreMoveInput(false);
         PC->SetIgnoreLookInput(false);
+
+        if (UVPObjectiveHUDWidget* ObjectiveHUD = CreateWidget<UVPObjectiveHUDWidget>(PC, UVPObjectiveHUDWidget::StaticClass()))
+        {
+            ObjectiveHUD->AddToViewport(50);
+        }
     }
     RemoveFromParent();
 }
