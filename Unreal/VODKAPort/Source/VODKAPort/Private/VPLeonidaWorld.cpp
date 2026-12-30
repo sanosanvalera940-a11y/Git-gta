@@ -237,7 +237,7 @@ bool AVPLeonidaWorld::BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, 
             const int32 C = A + Width + 1;
             const int32 D = C + 1;
             // Reverse winding because map Y grows south while Unreal Y grows north.
-            Triangles.Append({ A, C, B, B, C, D });
+            Triangles.Add(A); Triangles.Add(C); Triangles.Add(B); Triangles.Add(B); Triangles.Add(C); Triangles.Add(D);
         }
     }
 
@@ -285,11 +285,11 @@ void AVPLeonidaWorld::BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Road
             const FVector2D Side(-Direction.Y, Direction.X);
             const FVector Offset(Side.X * HalfWidth, Side.Y * HalfWidth, 0.0f);
             const int32 Base = Vertices.Num();
-            Vertices.Append({ P0 - Offset, P0 + Offset, P1 - Offset, P1 + Offset });
-            Normals.Append({ FVector::UpVector, FVector::UpVector, FVector::UpVector, FVector::UpVector });
-            UVs.Append({ FVector2D(0,0), FVector2D(1,0), FVector2D(0,1), FVector2D(1,1) });
-            Colors.Append({ FLinearColor(0.10f,0.10f,0.11f,1), FLinearColor(0.10f,0.10f,0.11f,1), FLinearColor(0.10f,0.10f,0.11f,1), FLinearColor(0.10f,0.10f,0.11f,1) });
-            Triangles.Append({ Base, Base + 2, Base + 1, Base + 1, Base + 2, Base + 3 });
+            Vertices.Add(P0 - Offset); Vertices.Add(P0 + Offset); Vertices.Add(P1 - Offset); Vertices.Add(P1 + Offset);
+            Normals.Add(FVector::UpVector); Normals.Add(FVector::UpVector); Normals.Add(FVector::UpVector); Normals.Add(FVector::UpVector);
+            UVs.Add(FVector2D(0,0)); UVs.Add(FVector2D(1,0)); UVs.Add(FVector2D(0,1)); UVs.Add(FVector2D(1,1));
+            Colors.Add(FLinearColor(0.10f,0.10f,0.11f,1)); Colors.Add(FLinearColor(0.10f,0.10f,0.11f,1)); Colors.Add(FLinearColor(0.10f,0.10f,0.11f,1)); Colors.Add(FLinearColor(0.10f,0.10f,0.11f,1));
+            Triangles.Add(Base); Triangles.Add(Base + 2); Triangles.Add(Base + 1); Triangles.Add(Base + 1); Triangles.Add(Base + 2); Triangles.Add(Base + 3);
         }
     }
 
