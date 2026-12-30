@@ -36,6 +36,7 @@ private:
     UFUNCTION()
     void HandleObjectiveEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
+    UFUNCTION()
     void HandleObjectiveOverlap(
         UPrimitiveComponent* OverlappedComponent,
         AActor* OtherActor,
