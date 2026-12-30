@@ -1,6 +1,5 @@
 package com.vodkaport.launcher
 
-import android.net.Uri
 import android.content.Intent
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -105,38 +104,11 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                 "MISSION" -> { status = onLaunchGame(gamePackage); page = "HOME" }
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
-                else -> HomePage(status, runtimeProbe,
-                    {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/remoteplay")))
-                            status = "Открыт Xbox Remote Play. Войди в аккаунт и выбери свою консоль."
-                        } catch (error: Exception) {
-                            status = "Не удалось открыть Xbox Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
-                        }
-                    },
+                else -> HomePage(
+                    status, runtimeProbe,
                     { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" },
-                    { status = onLaunchGame(gamePackage) },
-                    {
-                        val psRemotePlayPackage = "com.playstation.remoteplay"
-                        try {
-                            val appIntent = context.packageManager.getLaunchIntentForPackage(psRemotePlayPackage)
-                            if (appIntent != null) {
-                                context.startActivity(appIntent)
-                                status = "Запущен PS Remote Play. Подключись к своей PS5 с установленной GTA VI."
-                            } else {
-                                val storeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${psRemotePlayPackage}"))
-                                try {
-                                    context.startActivity(storeIntent)
-                                    status = "Открой страницу PS Remote Play в Google Play и установи приложение."
-                                } catch (_: Exception) {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${psRemotePlayPackage}")))
-                                    status = "Открыта официальная страница PS Remote Play в Google Play."
-                                }
-                            }
-                        } catch (error: Exception) {
-                            status = "Не удалось открыть PS Remote Play: ${error.localizedMessage ?: "ошибка запуска"}"
-                        }
-                    })
+                    { status = onLaunchGame(gamePackage) }
+                )
             }
         }
     }
@@ -252,17 +224,15 @@ private fun ViceCityBackdrop() {
 }
 
 @Composable
-private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit, onRemotePlay: () -> Unit) {
+private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("VODKA", color = White, fontSize = 48.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
         Text("PORT", color = Pink, fontSize = 42.sp, fontWeight = FontWeight.Black, letterSpacing = 12.sp)
         Text("ANDROID GAME LAUNCHER  •  v0.1", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(38.dp))
-        MenuButton("PLAY GTA VI", "Открыть оригинальную игру через Xbox Remote Play", onPlay, true)
-        MenuButton("3D PROTOTYPE DEMO", "Самостоятельная тестовая сцена — не GTA VI", onDemo)
-        MenuButton("PLAY STORY CAMPAIGN", "Игровой пролог и глава NEON RUN — независимая история VODKA PORT", onMission)
-        MenuButton("PLAY GTA VI • PS5 REMOTE PLAY", "Запустить PS Remote Play или установить из Google Play", onRemotePlay)
+        MenuButton("PLAY FIRST MISSION", "Запустить встроенную 3D-миссию VODKA PORT — без браузера и Xbox", onMission, true)
+        MenuButton("3D PROTOTYPE DEMO", "Отдельная тестовая сцена контроллера", onDemo)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
         Spacer(Modifier.height(18.dp))
