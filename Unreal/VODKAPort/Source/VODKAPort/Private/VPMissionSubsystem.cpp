@@ -9,6 +9,60 @@ void UVPMissionSubsystem::StartMission(FName MissionId)
 {
     if (MissionId.IsNone()) return;
     CurrentMission = MissionId;
+    ActiveObjectiveIndex = 0;
+    BuildObjectiveList(MissionId);
+    BroadcastActiveObjective();
+}
+
+void UVPMissionSubsystem::BuildObjectiveList(FName MissionId)
+{
+    CurrentObjectives.Reset();
+
+    auto AddStep = [this](const TCHAR* Id, const TCHAR* Description)
+    {
+        FVPObjectiveStep Step;
+        Step.Id = FName(Id);
+        Step.Description = FText::FromString(Description);
+        CurrentObjectives.Add(Step);
+    };
+
+    if (MissionId == FName(TEXT("PROLOGUE")))
+    {
+        AddStep(TEXT("CELL_INTERACTION"), TEXT("Talk to a cellmate"));
+        AddStep(TEXT("PRISON_ESCORT"), TEXT("Follow the prison guard"));
+        AddStep(TEXT("COUNSELOR"), TEXT("Meet the prison counselor"));
+        AddStep(TEXT("ROBBERY_THREAT"), TEXT("Aim at the cashier and threaten them"));
+        AddStep(TEXT("CASH_PICKUP"), TEXT("Collect the cash from the counter"));
+        AddStep(TEXT("POLICE_ESCAPE"), TEXT("Escape the police search area"));
+        AddStep(TEXT("COFFEE_SHOP_RETURN"), TEXT("Return to the coffee shop"));
+    }
+    else if (MissionId == FName(TEXT("GONE_FISHING")))
+    {
+        AddStep(TEXT("FOLLOW_PLANE"), TEXT("Follow the plane and collect the packages"));
+        AddStep(TEXT("SEARCH_CAMP"), TEXT("Search the camp for Donnie"));
+        AddStep(TEXT("RESCUE_DONNIE"), TEXT("Find a way into the shack and untie Donnie"));
+        AddStep(TEXT("BOARD_SEAPLANE"), TEXT("Get into the seaplane"));
+        AddStep(TEXT("RETURN_MARINA"), TEXT("Fly back to Brian's Marina"));
+    }
+}
+
+bool UVPMissionSubsystem::CompleteObjective(FName ObjectiveId)
+{
+    if (ObjectiveId.IsNone() || !CurrentObjectives.IsValidIndex(ActiveObjectiveIndex))
+    {
+        return false;
+    }
+
+    FVPObjectiveStep& ActiveStep = CurrentObjectives[ActiveObjectiveIndex];
+    if (ActiveStep.Id != ObjectiveId)
+    {
+        return false;
+    }
+
+    ActiveStep.bCompleted = true;
+    ++ActiveObjectiveIndex;
+    BroadcastActiveObjective();
+    return true;
 }
 
 void UVPMissionSubsystem::CompleteCurrentMission()
@@ -16,4 +70,32 @@ void UVPMissionSubsystem::CompleteCurrentMission()
     if (CurrentMission.IsNone()) return;
     CompletedMissions.AddUnique(CurrentMission);
     CurrentMission = NAME_None;
+    CurrentObjectives.Reset();
+    ActiveObjectiveIndex = 0;
+    BroadcastActiveObjective();
+}
+
+FName UVPMissionSubsystem::GetActiveObjectiveId() const
+{
+    return CurrentObjectives.IsValidIndex(ActiveObjectiveIndex)
+        ? CurrentObjectives[ActiveObjectiveIndex].Id
+        : NAME_None;
+}
+
+FText UVPMissionSubsystem::GetActiveObjectiveText() const
+{
+    return CurrentObjectives.IsValidIndex(ActiveObjectiveIndex)
+        ? CurrentObjectives[ActiveObjectiveIndex].Description
+        : FText::GetEmpty();
+}
+
+bool UVPMissionSubsystem::IsMissionComplete() const
+{
+    return !CurrentMission.IsNone() && !CurrentObjectives.IsEmpty()
+        && ActiveObjectiveIndex >= CurrentObjectives.Num();
+}
+
+void UVPMissionSubsystem::BroadcastActiveObjective()
+{
+    OnObjectiveChanged.Broadcast(GetActiveObjectiveId(), GetActiveObjectiveText());
 }
