@@ -345,6 +345,7 @@ func _build_stage() -> void:
 			goal = Vector3.ZERO
 			player.position = Vector3.ZERO
 
+	player.velocity = Vector3.ZERO
 	var marker := MeshInstance3D.new()
 	var marker_mesh := CylinderMesh.new()
 	marker_mesh.top_radius = 0.75
