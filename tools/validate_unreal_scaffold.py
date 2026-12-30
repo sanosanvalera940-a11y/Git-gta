@@ -38,6 +38,10 @@ required = [
     "Source/VODKAPort/Private/VPPlayerCharacter.cpp",
     "Source/VODKAPort/Public/VPWorldBlockout.h",
     "Source/VODKAPort/Private/VPWorldBlockout.cpp",
+    "Source/VODKAPort/Public/VPLeonidaWorld.h",
+    "Source/VODKAPort/Private/VPLeonidaWorld.cpp",
+    "Content/LeonidaData/leonida_vector_map.json",
+    "Content/LeonidaData/ATTRIBUTION.md",
     "Source/VODKAPort/Public/VPMissionSubsystem.h",
     "Source/VODKAPort/Private/VPMissionSubsystem.cpp",
     "Source/VODKAPort/Public/VPProgressSave.h",
@@ -82,6 +86,16 @@ hud_cpp = (project / "Source/VODKAPort/Private/VPObjectiveHUDWidget.cpp").read_t
 controller_cpp = (project / "Source/VODKAPort/Private/VPPlayerController.cpp").read_text(encoding="utf-8")
 if "TryInteract()" not in world_cpp or "OnInteractClicked" not in hud_cpp or "EKeys::Gamepad_FaceButton_Left" not in controller_cpp:
     fail("Contextual touch/gamepad interaction path is missing")
+leonida_cpp = (project / "Source/VODKAPort/Private/VPLeonidaWorld.cpp").read_text(encoding="utf-8")
+if "AVPLeonidaWorld" not in game_mode_cpp or "AVPWorldBlockout" in game_mode_cpp:
+    fail("GameMode is not using the data-driven Leonida map")
+if "ProceduralMeshComponent" not in (project / "Source/VODKAPort/VODKAPort.Build.cs").read_text(encoding="utf-8"):
+    fail("ProceduralMeshComponent dependency is missing")
+if "leonida_vector_map.json" not in leonida_cpp or "CreateMeshSection_LinearColor" not in leonida_cpp:
+    fail("Runtime Leonida vector geometry is not wired")
+if 'DirectoriesToAlwaysStageAsNonUFS=(Path="Content/LeonidaData")' not in engine_ini:
+    fail("Leonida vector data is not staged for Android packaging")
+
 if "bAlwaysShowTouchInterface=True" not in input_ini:
     fail("Android touch interface is not configured to remain visible")
 
