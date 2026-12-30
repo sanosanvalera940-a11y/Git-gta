@@ -58,6 +58,7 @@ void AVPWorldBlockout::AddObjectiveTrigger(FName ObjectiveId, const FVector& Loc
     Trigger->SetRelativeLocation(Location);
     AddInstanceComponent(Trigger);
     Trigger->OnComponentBeginOverlap.AddDynamic(this, &AVPWorldBlockout::HandleObjectiveOverlap);
+    Trigger->OnComponentEndOverlap.AddDynamic(this, &AVPWorldBlockout::HandleObjectiveEndOverlap);
     Trigger->RegisterComponent();
 
     // Visible placeholder waypoint. It is deliberately marked as test geometry.
@@ -72,12 +73,8 @@ void AVPWorldBlockout::HandleObjectiveOverlap(
     bool bFromSweep,
     const FHitResult& SweepResult)
 {
-    if (!OverlappedComponent || !OtherActor || !OtherActor->IsA(AVPPlayerCharacter::StaticClass()))
-    {
-        return;
-    }
-
-    if (OverlappedComponent->ComponentTags.IsEmpty())
+    if (!OverlappedComponent || !OtherActor || !OtherActor->IsA(AVPPlayerCharacter::StaticClass())
+        || OverlappedComponent->ComponentTags.IsEmpty())
     {
         return;
     }
@@ -87,10 +84,41 @@ void AVPWorldBlockout::HandleObjectiveOverlap(
     {
         if (UVPMissionSubsystem* Missions = GI->GetSubsystem<UVPMissionSubsystem>())
         {
+            if (Missions->GetActiveObjectiveId() == ObjectiveId)
+            {
+                CurrentObjectiveTrigger = Cast<UBoxComponent>(OverlappedComponent);
+                UE_LOG(LogTemp, Log, TEXT("VODKA PORT: press E / square to interact with %s"), *ObjectiveId.ToString());
+            }
+        }
+    }
+}
+
+void AVPWorldBlockout::HandleObjectiveEndOverlap(
+    UPrimitiveComponent* OverlappedComponent,
+    AActor* OtherActor,
+    UPrimitiveComponent* OtherComp,
+    int32 OtherBodyIndex)
+{
+    if (CurrentObjectiveTrigger == OverlappedComponent)
+    {
+        CurrentObjectiveTrigger = nullptr;
+    }
+}
+
+void AVPWorldBlockout::TryInteract()
+{
+    if (!CurrentObjectiveTrigger || CurrentObjectiveTrigger->ComponentTags.IsEmpty()) return;
+    const FName ObjectiveId = CurrentObjectiveTrigger->ComponentTags[0];
+
+    if (UGameInstance* GI = GetGameInstance())
+    {
+        if (UVPMissionSubsystem* Missions = GI->GetSubsystem<UVPMissionSubsystem>())
+        {
             if (Missions->CompleteObjective(ObjectiveId))
             {
-                OverlappedComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-                UE_LOG(LogTemp, Log, TEXT("VODKA PORT: objective complete: %s"), *ObjectiveId.ToString());
+                CurrentObjectiveTrigger->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+                UE_LOG(LogTemp, Log, TEXT("VODKA PORT: objective completed by interaction: %s"), *ObjectiveId.ToString());
+                CurrentObjectiveTrigger = nullptr;
             }
         }
     }
