@@ -23,6 +23,7 @@ var hint_label: Label
 var stick: Control
 var police: Node3D
 var police_active := false
+var ending_triggered := false
 var walk_phase := 0.0
 var objective_text := [
 	"Поговори хотя бы с одной сокамерницей.",
@@ -30,7 +31,7 @@ var objective_text := [
 	"Наведи L2 на кассира и нажми □, чтобы потребовать деньги.",
 	"Забери деньги со стойки кнопкой △.",
 	"Сбрось захват: нажми □ три раза.",
-	"Уйди от полиции и вернись к кофейне. Арест — сюжетный финал.",
+	"Уйди от полиции и вернись к кофейне. При приближении срабатывает сюжетный арест.",
 	"ПРОЛОГ ЗАВЕРШЁН"
 ]
 var stage_title := [
@@ -53,6 +54,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	if Input.is_action_just_pressed("interact"):
+		if stage == 5:
+			_jump()
+		else:
+			_interact()
+	if Input.is_action_just_pressed("jump"):
+		_jump()
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if move_touch.length() > 0.08:
 		input_vector = move_touch
@@ -88,6 +96,9 @@ func _process(delta: float) -> void:
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_delta.y * 0.006, -0.75, 0.18)
 		look_delta = Vector2.ZERO
 
+	if stage == 5 and not ending_triggered and _near_goal():
+		ending_triggered = true
+		_finish_prologue()
 	if police_active and is_instance_valid(police) and stage == 5:
 		var to_player: Vector3 = player.global_position - police.global_position
 		to_player.y = 0.0
@@ -129,7 +140,7 @@ func _setup_input_map() -> void:
 	_add_key_action("look_up", KEY_UP)
 	_add_key_action("look_down", KEY_DOWN)
 	_add_pad_button("interact", JOY_BUTTON_A)
-	_add_pad_button("jump", JOY_BUTTON_B)
+	_add_pad_button("sprint", JOY_BUTTON_B)
 	_add_pad_button("threaten", JOY_BUTTON_X)
 	_add_pad_button("collect", JOY_BUTTON_Y)
 	_add_pad_button("sprint", JOY_BUTTON_LEFT_STICK)
@@ -241,9 +252,8 @@ func _create_hud() -> void:
 	_add_button(buttons, "L2  ПРИЦЕЛ", func(): aiming = true, func(): aiming = false)
 	_add_button(buttons, "□  УГРОЖАТЬ / QTE", _threat_action)
 	_add_button(buttons, "△  ЗАБРАТЬ", _collect_action)
-	_add_button(buttons, "×  ВЗАИМОДЕЙСТВИЕ", _interact)
-	_add_button(buttons, "○  ПРЫЖОК", _jump)
-	_add_button(buttons, "БЕГ  (УДЕРЖИВАТЬ)", func(): running = true, func(): running = false)
+	_add_button(buttons, "×  ВЗАИМ. / ПРЫЖОК", _cross_action)
+	_add_button(buttons, "○  БЕГ (УДЕРЖИВАТЬ)", func(): running = true, func(): running = false)
 
 	var back := Button.new()
 	back.text = "МЕНЮ"
@@ -289,6 +299,7 @@ func _build_stage() -> void:
 	level_root.name = "Level_" + str(stage)
 	add_child(level_root)
 	police_active = false
+	ending_triggered = false
 	police = null
 	_add_box("Ground", Vector3(0, -0.35, 0), Vector3(28, 0.7, 28), Color(0.16, 0.19, 0.23))
 	_add_box("NorthWall", Vector3(0, 2, -14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
@@ -309,6 +320,7 @@ func _build_stage() -> void:
 			_add_box("HallPartitionB", Vector3(8, 1.3, 0), Vector3(0.4, 2.6, 24), Color(0.34, 0.4, 0.46))
 			_add_box("OfficeDoor", Vector3(0, 1.3, -11), Vector3(4, 2.6, 0.25), Color(0.45, 0.33, 0.28))
 			_add_npc("CO_Wilson", Vector3(0, 0, -7), Color(0.2, 0.35, 0.62))
+			_add_npc("Stefanie_Gates", Vector3(0, 0, -10), Color(0.58, 0.38, 0.64))
 			goal = Vector3(0, 0, -10)
 			player.position = Vector3(0, 0.1, 7)
 		2, 3, 4:
@@ -316,7 +328,7 @@ func _build_stage() -> void:
 			_add_box("CashierWall", Vector3(0, 2, -8), Vector3(12, 4, 0.3), Color(0.45, 0.38, 0.34))
 			_add_box("DisplayShelf", Vector3(-8, 1, -2), Vector3(1, 2, 8), Color(0.3, 0.34, 0.39))
 			_add_npc("Teller", Vector3(0, 0, -7), Color(0.28, 0.52, 0.48))
-			goal = Vector3(0, 0, -3)
+			goal = Vector3(0, 0, -5)
 			player.position = Vector3(0, 0.1, 7)
 		5:
 			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
@@ -397,6 +409,12 @@ func _material(color: Color) -> StandardMaterial3D:
 func _near_goal() -> bool:
 	return player.global_position.distance_to(goal) < 2.7
 
+func _cross_action() -> void:
+	if stage == 5:
+		_jump()
+	else:
+		_interact()
+
 func _interact() -> void:
 	if stage >= 6:
 		return
@@ -408,7 +426,7 @@ func _interact() -> void:
 	elif stage == 1:
 		await _advance_stage("Кабинет консультанта. Воспоминание переносит Люсию к ограблению.")
 	elif stage == 5:
-		await _advance_stage("Люсию задерживают у кофейни. Пролог завершён.")
+		_show_hint("Подойди к кофейне: сюжетный арест произойдёт автоматически.")
 	else:
 		_show_hint("Сейчас используй контекстную кнопку на экране.")
 
@@ -442,6 +460,10 @@ func _collect_action() -> void:
 func _jump() -> void:
 	if player.is_on_floor():
 		player.velocity.y = 6.0
+
+func _finish_prologue() -> void:
+	_show_hint("Пакет с краской раскрывается. Люсию задерживают; в финальной сцене раскрывается судьба ребёнка, оставленного в кофейне.")
+	await _advance_stage("Люсию арестовали у кофейни. Пролог завершён.")
 
 func _advance_stage(message: String) -> void:
 	_show_hint(message)
