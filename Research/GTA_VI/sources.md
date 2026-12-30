@@ -4,19 +4,25 @@ Updated: 2026-12-30. Evidence labels: Official / Walkthrough cross-check / Unver
 
 ## Official Rockstar
 - Official game page: https://www.rockstargames.com/VI — setting, characters, official media, currently listed console platforms. **Official**.
-- Trailer 2: https://www.rockstargames.com/videos/cpys7u21 — Rockstar states it was captured entirely in-game on PS5 and comprised gameplay and cutscenes. **Official**.
+- Trailer 2: https://www.rockstargames.com/videos/cpys7u21 — Rockstar says footage was captured entirely in-game on PS5 and comprised gameplay and cutscenes. **Official**.
 - Trailer 2 announcement: https://www.rockstargames.com/newswire/article/3928aaa9471o3a/grand-theft-auto-vi-watch-trailer-2-now — official setting and story premise. **Official**.
 - Jason: https://www.rockstargames.com/VI/only-in-leonida/jason — official biography. **Official**.
 - Credits/cast: https://www.rockstargames.com/VI/credits — official credited cast. **Official**.
-- Launch announcement: https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available — Rockstar states worldwide availability on PS5 and Xbox Series X|S on 2026-11-19; mentions official guide launch for first two chapters. **Official**.
-- Official launch gallery announcement: https://www.rockstargames.com/newswire/article/39ak81277255o9/explore-the-grand-theft-auto-vi-launch-gallery — official screenshot gallery reference. **Official**.
+- Launch announcement: https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available — Rockstar says worldwide release on PS5 and Xbox Series X|S on 2026-11-19; it references the official guide launch for the first two chapters. **Official**.
+- Launch gallery announcement: https://www.rockstargames.com/newswire/article/39ak81277255o9/explore-the-grand-theft-auto-vi-launch-gallery — official screenshot gallery reference. **Official**.
 
-## Walkthrough cross-checks (not first-party)
-- GTA Series Videos, Prologue full walkthrough: https://www.youtube.com/watch?v=Zh6VrJuW_i8 — title/chapter metadata and third-party timestamps referenced in godot/RESEARCH.md. Full playback not verified in this environment.
-- GosuNoob, Prologue walkthrough: https://www.youtube.com/watch?v=w52NOPT5FoA — referenced by GTAnswers; full playback not verified here.
-- VGC Prologue guide: https://www.videogameschronicle.com/guide/gta-6-prologue-mission-walkthrough/
-- PowerPyx Prologue guide: https://www.powerpyx.com/gta-6-prologue-walkthrough
-- GTABase mission guide: https://www.gtabase.com/missions/gta-6/prologue
+## YouTube references
+- GTA Series Videos, "GTA 6 - Full Game Walkthrough (4K)": https://www.youtube.com/watch?v=OlNeESSLbvs — search metadata includes a 97-mission claim and chapter timestamps; full playback unavailable here. **Metadata only, not watched end-to-end**.
+- Pink Boi, "GTA 6 - FULL GAME WALKTHROUGH (No Commentary)": https://www.youtube.com/watch?v=idcMokCM7ng — search metadata includes chapter and mission timestamps; full playback unavailable here. **Metadata only, not watched end-to-end**.
+- GTA Series Videos, "GTA 6 - Prologue [Full Walkthrough - PS5 4K]": https://www.youtube.com/watch?v=Zh6VrJuW_i8 — title/chapter metadata referenced in godot/RESEARCH.md; full playback not verified.
+- GosuNoob, Prologue walkthrough: https://www.youtube.com/watch?v=w52NOPT5FoA — referenced by GTAnswers; full playback not verified.
+
+## Independent walkthrough cross-checks
+- VGC complete walkthrough hub (updated 18 Dec 2026): https://www.videogameschronicle.com/guide/grand-theft-auto-6-complete-walkthrough-hub/
+- VGC Prologue: https://www.videogameschronicle.com/guide/gta-6-prologue-mission-walkthrough/
+- PowerPyx Prologue: https://www.powerpyx.com/gta-6-prologue-walkthrough
+- PowerPyx Gone Fishing: https://www.powerpyx.com/gta-6-gone-fishing-walkthrough/
+- GTABase mission guide: https://www.gtabase.com/gta-6/missions/
 - GTAnswers: https://gtanswers.com/walkthrough/mission-01/
 - Push Square: https://www.pushsquare.com/guides/gta-6-prologue-walkthrough
 
