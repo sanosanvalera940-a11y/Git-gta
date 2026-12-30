@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Structural validation only; this does not compile Unreal C++ or package an APK."""
+from pathlib import Path
+import json
+import sys
+
+root = Path(__file__).resolve().parents[1]
+project = root / "Unreal" / "VODKAPort"
+uproject = project / "VODKAPort.uproject"
+
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+if not uproject.is_file():
+    fail("VODKAPort.uproject is missing")
+
+try:
+    data = json.loads(uproject.read_text(encoding="utf-8"))
+except Exception as exc:
+    fail(f"Invalid .uproject JSON: {exc}")
+
+if data.get("EngineAssociation") != "5.9":
+    fail("Expected EngineAssociation 5.9")
+if not any(m.get("Name") == "VODKAPort" for m in data.get("Modules", [])):
+    fail("VODKAPort runtime module is not declared")
+
+required = [
+    "Config/DefaultEngine.ini",
+    "Config/DefaultInput.ini",
+    "Source/VODKAPort.Target.cs",
+    "Source/VODKAPortEditor.Target.cs",
+    "Source/VODKAPort/VODKAPort.Build.cs",
+    "Source/VODKAPort/VODKAPort.cpp",
+    "Source/VODKAPort/Public/VPGameMode.h",
+    "Source/VODKAPort/Private/VPGameMode.cpp",
+    "Source/VODKAPort/Public/VPPlayerCharacter.h",
+    "Source/VODKAPort/Private/VPPlayerCharacter.cpp",
+    "Source/VODKAPort/Public/VPWorldBlockout.h",
+    "Source/VODKAPort/Private/VPWorldBlockout.cpp",
+    "Source/VODKAPort/Public/VPMissionSubsystem.h",
+    "Source/VODKAPort/Private/VPMissionSubsystem.cpp",
+    "Source/VODKAPort/Public/VPProgressSave.h",
+]
+missing = [path for path in required if not (project / path).is_file()]
+if missing:
+    fail("Missing UE source files: " + ", ".join(missing))
+
+engine_ini = (project / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
+input_ini = (project / "Config/DefaultInput.ini").read_text(encoding="utf-8")
+if "bBuildForArm64=True" not in engine_ini:
+    fail("Android ARM64 packaging is not enabled")
+if 'AxisName="MoveForward"' not in input_ini or 'AxisName="Turn"' not in input_ini:
+    fail("Basic movement/camera input mappings are missing")
+
+print("UE scaffold structural checks passed.")
+print("NOTE: UnrealBuildTool compilation, cooking, Android packaging and device tests are NOT performed by this check.")
