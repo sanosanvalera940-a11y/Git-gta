@@ -28,7 +28,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.1.0" "platform-tools"
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.1.0" "platform-tools" "ndk;29.0.14206865" "cmake;3.22.1"
       - name: Import project and install Gradle Android template
         run: |
           godot --headless --path godot --editor --quit
