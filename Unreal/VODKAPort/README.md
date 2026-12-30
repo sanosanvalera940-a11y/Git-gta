@@ -14,7 +14,8 @@ Open `VODKAPort.uproject` with an installed Unreal Engine 5.9 build. Generate ID
 - GameMode spawns an original procedural primitive district at runtime.
 - Runtime UMG Story Mode / Free Mode selection screen (source implementation; not yet compiled or device-tested).\n- Mission progression GameInstanceSubsystem with ordered Prologue/Gone Fishing objective data.\n- Objective HUD widget that displays the active objective.
 - Startup intro cinematic before the main menu and a Lucia prison cutscene before Prologue gameplay.
-- Android touch interface is configured to keep the engine's built-in virtual joysticks visible; custom PS5-style on-screen controls are not implemented yet.\n- Runtime overlap checkpoint triggers for the Prologue and Gone Fishing objective IDs.
+- Android touch interface is configured to keep the engine's built-in virtual joysticks visible; custom PS5-style on-screen controls are not implemented yet.
+- Continue becomes enabled after the first completed objective checkpoint; each completed objective is autosaved automatically.\n- Runtime overlap checkpoint triggers for the Prologue and Gone Fishing objective IDs.
 - SaveGame data container and GameInstance save/load subsystem for mission progress and player transform.
 - Sprint, crouch, jump and camera-zoom aiming input actions.
 - Mobile Forward rendering starter profile and Android ARM64 settings.
