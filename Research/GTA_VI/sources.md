@@ -9,6 +9,7 @@ Updated: 2026-12-30. Evidence labels: Official / Walkthrough cross-check / Unver
 - Jason: https://www.rockstargames.com/VI/only-in-leonida/jason — official biography. **Official**.
 - Credits/cast: https://www.rockstargames.com/VI/credits — official credited cast. **Official**.
 - Launch announcement: https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available — Rockstar says worldwide release on PS5 and Xbox Series X|S on 2026-11-19; it references the official guide launch for the first two chapters. **Official**.
+- Platform support article: https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions — last updated 2026-11-18; lists PS5 and Xbox Series X|S, with no Android or PC edition listed. **Official**.
 - Launch gallery announcement: https://www.rockstargames.com/newswire/article/39ak81277255o9/explore-the-grand-theft-auto-vi-launch-gallery — official screenshot gallery reference. **Official**.
 
 ## Official locations and people
