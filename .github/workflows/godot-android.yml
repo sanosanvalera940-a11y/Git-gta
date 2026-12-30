@@ -28,6 +28,10 @@ jobs:
             mkdir -p ~/.config
             cp -a /root/.config/godot ~/.config/
           fi
+      - name: Install Android SDK packages required by Godot 4.8
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;36.1.0" "platform-tools"
       - name: Validate Godot project and scripts
         run: |
           godot --version
