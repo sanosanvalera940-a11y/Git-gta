@@ -18,10 +18,11 @@ Last updated: 2026-12-30
 - `app/src/main/res/raw/intro.mp4` exists in the repository (2,689,483 bytes per Git metadata). Playback still requires a successful built APK and device/runtime test.
 
 ### CI diagnosis and correction
-- Run `52735104373` failed in `android-actions/setup-android@v3`: its automatic SDK license acceptance encountered 7 unaccepted licenses and exited non-zero.
-- Updated `.github/workflows/android.yml` to disable the action's interactive auto-accept path and retain an explicit `yes | sdkmanager --licenses` step.
-- Fix commit: `4c28c855e99dab7c0619f77fe0a0f518a90b69d4`.
-- Validation run: `52736866030` was in progress at the time of this note; no APK success is claimed until the workflow completes and an artifact is verified.
+- Run `52735104373` failed during Android SDK setup while the action attempted automatic license acceptance.
+- The next attempt, `52736866030`, successfully exported the Godot Android AAR, but its APK-build job failed in `android-actions/setup-android@v3`: the action's SDK manager requested the removed Google SDK package `tools` ("Failed to find package 'tools'").
+- Updated `.github/workflows/android.yml` to use `android-actions/setup-android@v4`, explicitly request only `platform-tools`, disable automatic license acceptance, and keep the explicit license step before installing NDK/CMake.
+- CI fix commit: `ae798e14a5e20b7184f7a06af55517934b08c075`.
+- Validation run: `52737476684` was queued/in progress at the time of this note. APK build is not yet verified; do not treat the AAR artifact as an installable APK.
 
 ### Current truthful status
 - Original GTA VI files researched: unavailable in this repository; no proprietary content was inspected.
@@ -33,7 +34,7 @@ Last updated: 2026-12-30
 - Physical Android device test: not available in this environment.
 
 ### Exact continuation point
-1. Check run `52736866030` and its job logs/artifacts.
+1. Check run `52737476684` and its job logs/artifacts.
 2. If the SDK setup now passes, fix the next concrete build failure and rerun.
 3. Audit remaining source files and update `ALL_FILES_INVENTORY.md` with per-file content-audit evidence; do not mark absent Rockstar assets as inspected.
 4. Keep the original-game runtime blocker explicit until lawful original runtime/source access and a viable Android ARM64 porting path exist.
