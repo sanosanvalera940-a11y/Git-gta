@@ -5,6 +5,7 @@
 #include "GameFramework/Actor.h"
 #include "VPWorldBlockout.generated.h"
 
+class USceneComponent;
 class UBoxComponent;
 class UPrimitiveComponent;
 
