@@ -13,7 +13,7 @@ Updated: 2026-12-30
 - Target: Unreal Engine 5.9, Android ARM64.
 - Source-only structural check: `.github/workflows/unreal-source-check.yml`.
 - UnrealBuildTool compilation: NOT RUN.
-- Intro and Prologue cinematic source plus autosave/Continue source added; structural validator checks launch/menu and Story Mode/cutscene wiring. C++ compile still NOT RUN.
+- Intro and Prologue cinematic source, autosave/Continue and touch/gamepad interaction source added; structural validator checks launch/menu, cutscene and interaction wiring. C++ compile still NOT RUN.
 - Save/load subsystem and sprint/crouch/aim code are source-only and uncompiled.
 - GitHub source-layout workflow: passed for the earlier scaffold commit; a new validation run is pending for the latest objective-trigger changes.
 - Shader cooking: NOT RUN.
