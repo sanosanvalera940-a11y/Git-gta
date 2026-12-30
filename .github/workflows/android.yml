@@ -69,6 +69,8 @@ jobs:
           gradle-version: '8.9'
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
       - name: Install Android NDK and CMake
         run: |
           yes | sdkmanager --licenses >/dev/null
