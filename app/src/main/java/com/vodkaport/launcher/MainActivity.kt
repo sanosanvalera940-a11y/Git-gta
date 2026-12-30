@@ -91,6 +91,7 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
     var controllerAlpha by remember { mutableFloatStateOf(.72f) }
     var controllerScale by remember { mutableFloatStateOf(1f) }
     val context = LocalContext.current
+    val runtimeProbe = remember { VodkaAndroidBridge.inspect() }
     Box(Modifier.fillMaxSize().background(Night)) {
         if (!introPlayed) IntroPlayer { introPlayed = true }
         else {
@@ -104,7 +105,7 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                 "MISSION" -> { status = onLaunchGame(gamePackage); page = "HOME" }
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
-                else -> HomePage(status, { status = onLaunchGame(gamePackage) },
+                else -> HomePage(status, runtimeProbe, { status = onLaunchGame(gamePackage) },
                     { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" }, { status = onLaunchGame(gamePackage) })
             }
         }
@@ -221,7 +222,7 @@ private fun ViceCityBackdrop() {
 }
 
 @Composable
-private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit) {
+private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("VODKA", color = White, fontSize = 48.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -235,6 +236,15 @@ private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit,
         MenuButton("CONTROLLER TEST", "Проверка виртуального геймпада", onDemo)
         Spacer(Modifier.height(18.dp))
         Text(status, color = White.copy(alpha = .7f), fontSize = 11.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "ANDROID BRIDGE: ${if (runtimeProbe.bridgeLoaded) "OK" else "MISSING"}  •  ${runtimeProbe.abi}  •  VULKAN: ${if (runtimeProbe.vulkanAvailable) runtimeProbe.vulkanApi ?: "OK" else "UNAVAILABLE"}",
+            color = Cyan, fontSize = 10.sp
+        )
+        Text(
+            runtimeProbe.gpuName ?: "Vodka Continued Android runtime: NOT PORTED",
+            color = White.copy(alpha = .55f), fontSize = 10.sp
+        )
     }
 }
 
