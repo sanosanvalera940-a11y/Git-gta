@@ -106,7 +106,15 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
                 else -> HomePage(status, runtimeProbe, { status = onLaunchGame(gamePackage) },
-                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" }, { status = onLaunchGame(gamePackage) })
+                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" },
+                    { status = onLaunchGame(gamePackage) },
+                    {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/remoteplay")))
+                        } catch (error: Exception) {
+                            status = "Не удалось открыть Xbox Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
+                        }
+                    })
             }
         }
     }
@@ -222,7 +230,7 @@ private fun ViceCityBackdrop() {
 }
 
 @Composable
-private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit) {
+private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit, onRemotePlay: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("VODKA", color = White, fontSize = 48.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -230,6 +238,7 @@ private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onP
         Text("ANDROID GAME LAUNCHER  •  v0.1", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(38.dp))
         MenuButton("PLAY", "Запустить 3D-миссию VODKA PORT", onPlay, true)
+        MenuButton("GTA VI • XBOX REMOTE PLAY", "Открыть оригинальную игру с Xbox Series X|S по сети", onRemotePlay, true)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
         MenuButton("ПЕРВАЯ МИССИЯ", "Сюжетная игровая адаптация: Prologue", onMission, true)
