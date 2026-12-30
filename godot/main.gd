@@ -113,7 +113,7 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and look_touch_id == -1 and event.position.x > get_viewport().get_visible_rect().size.x * 0.48:
+		if event.pressed and look_touch_id == -1 and event.position.x > get_viewport().get_visible_rect().size.x * 0.48 and event.position.y < get_viewport().get_visible_rect().size.y * 0.66:
 			look_touch_id = event.index
 			last_look = event.position
 		elif not event.pressed and event.index == look_touch_id:
@@ -261,11 +261,11 @@ func _create_hud() -> void:
 	_add_button(buttons, "○  БЕГ (УДЕРЖИВАТЬ)", func(): running = true, func(): running = false)
 
 	var back := Button.new()
-	back.text = "МЕНЮ"
+	back.text = "ПЕРЕЗАПУСК"
 	back.position = Vector2(-110, 18)
 	back.size = Vector2(90, 42)
 	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://Main.tscn"))
+	back.pressed.connect(func(): get_tree().reload_current_scene())
 	root.add_child(back)
 
 func _add_button(parent: VBoxContainer, title: String, pressed: Callable, released: Callable = Callable()) -> void:
@@ -338,7 +338,7 @@ func _build_stage() -> void:
 		5:
 			_add_box("AlleyWallA", Vector3(-7, 2, 0), Vector3(0.5, 4, 24), Color(0.28, 0.31, 0.34))
 			_add_box("AlleyWallB", Vector3(7, 2, 0), Vector3(0.5, 4, 24), Color(0.34, 0.29, 0.3))
-			_add_box("Garage", Vector3(0, 1.6, -11), Vector3(8, 3.2, 2), Color(0.43, 0.38, 0.32))
+			_add_box("Garage", Vector3(4.5, 1.6, -11), Vector3(5, 3.2, 2), Color(0.43, 0.38, 0.32))
 			_add_box("Skip", Vector3(-3, 0.7, -3), Vector3(2.2, 1.4, 1.4), Color(0.28, 0.42, 0.35))
 			_add_npc("PoliceOfficer", Vector3(-5, 0, 7), Color(0.13, 0.24, 0.58))
 			goal = Vector3(0, 0, -10)
@@ -351,7 +351,7 @@ func _build_stage() -> void:
 			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
 			_add_box("CafeWindow", Vector3(0, 1.8, -8.85), Vector3(4, 1.3, 0.12), Color(0.2, 0.55, 0.62))
 			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
-			goal = Vector3(0, 0, -10)
+			goal = Vector3(0, 0, -8.2)
 			player.position = Vector3(0, 0.1, 8)
 		_:
 			goal = Vector3.ZERO
@@ -429,7 +429,7 @@ func _cross_action() -> void:
 		_interact()
 
 func _interact() -> void:
-	if stage >= 6:
+	if stage >= 7:
 		return
 	if not _near_goal():
 		_show_hint("Подойди ближе к отмеченной цели.")
