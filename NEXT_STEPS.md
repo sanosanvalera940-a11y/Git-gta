@@ -3,10 +3,12 @@
 Updated: 2026-12-30
 
 ## Immediate
-- Validate the new Unreal C++ module against Unreal Engine 5.9.
+- Validate the new Unreal C++ module and ProceduralMeshComponent world generator against Unreal Engine 5.9.
+- Confirm Android staging and runtime loading of Content/LeonidaData/leonida_vector_map.json.
+- Add terrain elevation and regional topography only after a source with documented georeferencing is found.
 - Create a persistent boot level and set it as the default map.
 - Add UMG touch controls (left movement stick, right camera region, action buttons) and Enhanced Input mappings.
-- Build one original, compact Vice City-inspired district with readable streets, shoreline, storefronts and night lighting.
+- Extend the vector-derived Leonida base with local roads, detailed water, bridges and original modular city buildings; the current land/major-road mesh is only the first geographic layer.
 - Keep current Kotlin MP4 intro as the launch sequence until UE integration is stable.
 
 ## After the first UE build
