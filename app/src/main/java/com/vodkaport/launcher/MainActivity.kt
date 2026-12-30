@@ -92,10 +92,11 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                     showController, { showController = it }, controllerAlpha, { controllerAlpha = it },
                     controllerScale, { controllerScale = it }, { page = "HOME" })
                 "ABOUT" -> AboutPage { page = "HOME" }
+                "MISSION" -> MissionGame { page = "HOME" }
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
                 else -> HomePage(status, { status = onLaunchGame(gamePackage) },
-                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" })
+                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" }, { page = "MISSION" })
             }
         }
     }
@@ -211,7 +212,7 @@ private fun ViceCityBackdrop() {
 }
 
 @Composable
-private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit) {
+private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit, onAbout: () -> Unit, onDemo: () -> Unit, onMission: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Text("VODKA", color = White, fontSize = 48.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
@@ -221,6 +222,7 @@ private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit,
         MenuButton("PLAY", "Запустить совместимую установленную игру", onPlay, true)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
+        MenuButton("ПЕРВАЯ МИССИЯ", "Сюжетная игровая адаптация: Prologue", onMission, true)
         MenuButton("CONTROLLER TEST", "Проверка виртуального геймпада", onDemo)
         Spacer(Modifier.height(18.dp))
         Text(status, color = White.copy(alpha = .7f), fontSize = 11.sp)
@@ -253,7 +255,7 @@ private fun SettingsPage(
         OutlinedTextField(gamePackage, onPackageChange, Modifier.fillMaxWidth(),
             placeholder = { Text("например: com.example.game") }, singleLine = true)
         Spacer(Modifier.height(12.dp))
-        Text("Заставка воспроизводится локально через Media3 ExoPlayer из app/src/main/assets/startup.mp4.", color = White.copy(alpha = .65f), fontSize = 12.sp)
+        Text("Заставка воспроизводится локально через Media3 ExoPlayer из app/src/main/res/raw/intro.mp4.", color = White.copy(alpha = .65f), fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         SettingSlider("Качество графики (для интегрированной игры)", graphics, onGraphics, "ЭКО", "УЛЬТРА")
         SettingSlider("Целевой FPS (настройка-подсказка)", fps, onFps, "30", "120", 30f, 120f)
