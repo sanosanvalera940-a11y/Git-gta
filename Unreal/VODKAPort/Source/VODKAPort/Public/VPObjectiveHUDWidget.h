@@ -5,6 +5,7 @@
 #include "VPObjectiveHUDWidget.generated.h"
 
 class UTextBlock;
+class UButton;
 
 UCLASS()
 class VODKAPORT_API UVPObjectiveHUDWidget : public UUserWidget
@@ -19,8 +20,14 @@ private:
     UPROPERTY()
     TObjectPtr<UTextBlock> ObjectiveText;
 
+    UPROPERTY()
+    TObjectPtr<UButton> InteractButton;
+
     UFUNCTION()
     void HandleObjectiveChanged(FName ObjectiveId, FText Description);
 
     void RefreshObjective();
+
+    UFUNCTION()
+    void OnInteractClicked();
 };
