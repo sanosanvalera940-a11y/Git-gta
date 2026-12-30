@@ -13,6 +13,7 @@ Updated: 2026-12-30
 - Target: Unreal Engine 5.9, Android ARM64.
 - Source-only structural check: `.github/workflows/unreal-source-check.yml`.
 - UnrealBuildTool compilation: NOT RUN.
+- GitHub source-layout workflow: passed for the earlier scaffold commit; a new validation run is pending for the latest objective-trigger changes.
 - Shader cooking: NOT RUN.
 - Unreal Android APK: NOT BUILT.
 - Android device test: NOT RUN.
