@@ -11,5 +11,9 @@ class VODKAPORT_API AVPPlayerController : public APlayerController
 
 public:
     AVPPlayerController();
+
+private:
+    void Interact();
     virtual void BeginPlay() override;
+    virtual void SetupInputComponent() override;
 };
