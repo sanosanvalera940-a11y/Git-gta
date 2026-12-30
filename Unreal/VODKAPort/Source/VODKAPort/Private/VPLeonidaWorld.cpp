@@ -167,12 +167,12 @@ bool AVPLeonidaWorld::LoadAndBuildVectorWorld()
     const float MaxY = static_cast<float>((*BoundsObject)->GetNumberField(TEXT("maxY")));
 
     const bool bLandBuilt = BuildLand(*LandArray, MinX, MinY, MaxX, MaxY);
-    BuildMajorRoads(*RoadsArray, MinX, MinY, MaxX, MaxY);
+    BuildRoadNetwork(*RoadsArray, MinX, MinY, MaxX, MaxY);
     BuildRailways(*RailsArray, MinX, MinY, MaxX, MaxY);
     BuildShallowWater(*SurfaceArray, MinX, MinY, MaxX, MaxY);
     AddDistrictLabels(*DistrictArray, MinX, MinY, MaxX, MaxY);
 
-    UE_LOG(LogTemp, Log, TEXT("VODKA PORT: loaded Leonida vectors (%d land polygons, %d roads, %d railways, %d shallow-water polygons, %d districts)."),
+    UE_LOG(LogTemp, Log, TEXT("VODKA PORT: loaded Leonida vectors (%d land polygons, %d road features, %d railway features, %d shallow-water polygons, %d districts)."),
         LandArray->Num(), RoadsArray->Num(), RailsArray->Num(), SurfaceArray->Num(), DistrictArray->Num());
     return bLandBuilt;
 }
@@ -270,7 +270,7 @@ bool AVPLeonidaWorld::BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, 
     return true;
 }
 
-void AVPLeonidaWorld::BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY)
+void AVPLeonidaWorld::BuildRoadNetwork(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY)
 {
     TArray<FVector> Vertices;
     TArray<int32> Triangles;
