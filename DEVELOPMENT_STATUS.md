@@ -26,6 +26,7 @@ Last updated: 2026-12-30
 - Objective HUD widget that displays the current objective.
 - Intro cinematic now runs automatically on player login before the main menu; a separate Lucia prison Prologue cinematic runs after Story Mode selection and before Prologue objectives start.
 - Main menu now exposes Continue when a save slot exists; mission objective completion autosaves mission ID, completed objective index, and player transform.
+- Objective markers now require explicit interaction instead of auto-completing on overlap; an on-screen square button works for touch and E / gamepad face-left is bound for keyboard/controller.
 - Cinematic subtitle widget and three-shot camera sequences are wired in C++ using original placeholder geometry.
 - Runtime overlap triggers for both objective routes; entering the currently active checkpoint advances the mission state and updates the HUD.
 - SaveGame data container plus GameInstance save/load subsystem for mission ID, completed missions, objective index and player transform.
