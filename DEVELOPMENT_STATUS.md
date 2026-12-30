@@ -24,6 +24,8 @@ Last updated: 2026-12-30
 - Runtime UMG main menu with Story Mode / Free Mode buttons.
 - GameInstance mission subsystem with ordered Prologue and Gone Fishing objective data.
 - Objective HUD widget that displays the current objective.
+- Intro cinematic now runs automatically on player login before the main menu; a separate Lucia prison Prologue cinematic runs after Story Mode selection and before Prologue objectives start.
+- Cinematic subtitle widget and three-shot camera sequences are wired in C++ using original placeholder geometry.
 - Runtime overlap triggers for both objective routes; entering the currently active checkpoint advances the mission state and updates the HUD.
 - SaveGame data container plus GameInstance save/load subsystem for mission ID, completed missions, objective index and player transform.
 - Character movement actions for sprint, crouch, jump and aim-camera zoom.
