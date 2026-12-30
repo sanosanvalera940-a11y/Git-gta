@@ -36,8 +36,14 @@ roads = data.get("roads", [])
 districts = data.get("districts", [])
 if len(land) < 700:
     fail(f"Expected at least 700 coastline polygons, found {len(land)}")
-if len(roads) < 1000:
-    fail(f"Expected at least 1000 major road features, found {len(roads)}")
+if len(roads) < 6000:
+    fail(f"Expected the full community road layer, found {len(roads)}")
+rails = data.get("rails", [])
+surface = data.get("surface", [])
+if len(rails) < 300:
+    fail(f"Expected railway features, found {len(rails)}")
+if len(surface) < 3000:
+    fail(f"Expected shallow-water polygons, found {len(surface)}")
 if len(districts) < 10:
     fail(f"Expected district outlines/labels, found {len(districts)}")
 
@@ -58,8 +64,8 @@ for polygon_index, polygon in enumerate(land):
 
 road_points = 0
 for road in roads:
-    if road.get("k") not in ("highway", "main"):
-        fail("Unexpected road class in mobile base dataset")
+    if road.get("k") not in ("highway", "main", "minor", "street"):
+        fail("Unexpected road class in mobile dataset")
     if len(road.get("p", [])) < 2:
         fail("Road feature has fewer than two points")
     road_points += len(road["p"])
@@ -81,11 +87,11 @@ world_cpp = (PROJECT / "Source/VODKAPort/Private/VPLeonidaWorld.cpp").read_text(
 engine_ini = (PROJECT / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
 if "AVPLeonidaWorld" not in game_mode or "AVPWorldBlockout" in game_mode:
     fail("GameMode is not spawning the vector Leonida world")
-for token in ("leonida_vector_map.json", "BuildLand(", "BuildMajorRoads(", "CreateMeshSection_LinearColor"):
+for token in ("leonida_vector_map.json", "BuildLand(", "BuildMajorRoads(", "BuildRailways(", "BuildShallowWater(", "CreateMeshSection_LinearColor"):
     if token not in world_cpp:
         fail(f"Runtime 3D world generator missing: {token}")
 if 'DirectoriesToAlwaysStageAsNonUFS=(Path="Content/LeonidaData")' not in engine_ini:
     fail("Leonida vector data is not staged for packaged builds")
 
-print(f"Leonida data validation passed: {len(land)} coastline polygons, {point_count} coastline points, {len(roads)} major roads, {road_points} road points, {len(districts)} districts.")
+print(f"Leonida data validation passed: {len(land)} coastline polygons / {point_count} points, {len(roads)} road features / {road_points} points, {len(rails)} railways, {len(surface)} shallow-water polygons, {len(districts)} districts.")
 print("This validates vector data and source wiring only; it does NOT compile Unreal, generate heightmaps, cook assets or test Android.")
