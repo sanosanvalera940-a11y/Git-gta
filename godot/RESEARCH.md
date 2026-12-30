@@ -75,3 +75,27 @@ Relevant official docs:
 The walkthroughs do not describe the escape beat identically. VGC says the chase can branch: being caught ends the playable section, while evading police leads to another playable return-to-coffee-shop segment. PowerPyx describes escape as impossible and says the game transitions back to the counselor framing before the player is sent to the coffee shop. The adaptation therefore separates the alley pursuit, a short counselor interlude, and the final coffee-shop return/arrest. This is an original implementation choice to preserve both reported beats, not a claim that the original uses exactly this state machine.
 
 - The Android workflow now exports a Godot AAR first, then downloads it into the Kotlin app and builds one combined debug APK. This new combined pipeline is awaiting its first successful CI confirmation.
+
+
+## Additional YouTube and objective verification
+
+Two full-playthrough references were located:
+- GTA Series Videos, “GTA 6 - Prologue [Full Walkthrough - PS5 4K]”: https://www.youtube.com/watch?v=Zh6VrJuW_i8
+- GosuNoob, “Prologue full walkthrough” (GTAnswers identifies this as an embeddable start-to-finish recording): https://www.youtube.com/watch?v=w52NOPT5FoA
+
+The YouTube watch pages themselves were not playable in the research browser, so I have not claimed to watch either recording end-to-end. GTAnswers exposes timestamped references to GTA Series Videos footage at 7:12 (prison cell), 11:48 (cash pickup), and 12:29 (police search area), and says its GosuNoob recording covers the full Prologue from start to finish. These references were cross-checked against the written VGC and PowerPyx walkthroughs.
+
+## Verified detailed mission flow
+
+1. Opening cinematic establishes Jason and Lucia's history; playable control begins with Lucia at Hamlet Prison.
+2. In the cell, turn from the window, focus on a cellmate with L2, and complete one conversation prompt. Optional prisoner interactions may be available.
+3. CO Wilson unlocks the cell and escorts Lucia. He pauses in the common area for a phone call; follow him again to the counselor's office.
+4. The counselor scene triggers the flashback. The playable location changes to the Payday Loan store, reached from a coffee shop.
+5. Aim/focus on the teller with L2, threaten with Square, wait for the cash to be placed within reach, then collect with Triangle.
+6. A bystander grabs Lucia; the reported PS5 prompt is Square to break free.
+7. Police chase begins. The minimap shows a highlighted search area; use side routes, adjoining roofs, and climbable obstacles. Cross is used for contextual jump/climb.
+8. Published guides differ on the chase outcome. VGC describes an optional escape branch, including finding a vehicle; PowerPyx says the chase cannot be escaped and transitions back to the counselor scene. GTAnswers notes published playthroughs can transition at different points.
+9. If control returns with a coffee-shop marker, follow it. The dye-pack/arrest event is scripted and cannot be avoided.
+10. Closing scenes explain that Lucia left her child Tommy at the coffee shop; police take Lucia into custody and the child is taken into care. The next story mission is Gone Fishing.
+
+Vehicle branch: VGC mentions that a player who evades police may do so on foot or by finding a vehicle. Other consulted guides focus on the on-foot route. The current Godot blockout does not yet implement drivable vehicle handling; that remains a development task rather than a verified feature.
