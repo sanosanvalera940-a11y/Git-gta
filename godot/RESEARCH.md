@@ -1,0 +1,61 @@
+# GTA VI — Prologue research notes
+
+Research target: identify the first playable story mission and reconstruct its functional sequence for an original Android adaptation.
+
+## Mission identification
+
+The opening playable story mission is **Prologue** (Mission 01, Chapter 1), with Lucia as the playable protagonist. The next story mission is **Gone Fishing**. This identification is cross-checked against the walkthroughs listed below.
+
+## Reconstructed playable sequence
+
+1. **Opening cinematic / backstory.** The opening establishes the relationship between Jason and Lucia, then transitions to Lucia in Hamlet Correctional.
+2. **Prison cell.** Player control begins as Lucia. Turn toward a cellmate, focus/aim at the person with L2, then interact with Cross (X on Xbox). Optional conversations with other inmates are available; guides say only one is required to advance.
+3. **Escort through prison.** CO Wilson opens the cell and escorts Lucia through the common area. He pauses for a phone call. The player follows him down the corridor to the counselor's office.
+4. **Counselor scene.** Lucia meets counselor Stefanie Gates. The interview triggers a playable flashback.
+5. **Coffee-shop / robbery flashback.** Lucia leaves a coffee shop and enters a payday-loan store. In the store, hold L2 to aim at the teller, press Square to threaten, and press Triangle to collect the cash from the counter.
+6. **Struggle QTE.** A bystander grabs Lucia. A quick-time struggle follows; the guides describe a button prompt, but the exact full input timing and animation sequence have not been independently frame-reviewed here.
+7. **Police pursuit.** Lucia runs from police through the adjoining area/rooftops and a car-mechanics space. X is used for jumping/climbing obstacles in the walkthrough guide. A search-zone indicator is described on the minimap.
+8. **Return to coffee shop / scripted arrest.** The mission directs Lucia back toward the coffee shop. The arrest is scripted; one walkthrough explicitly states evasion does not prevent the story outcome. The return is motivated by the child left at the coffee shop, revealed in the closing scene.
+9. **Ending.** The counselor framing resumes and the prologue concludes, transitioning to Gone Fishing.
+
+## Control mapping supported by walkthrough sources
+
+| Action | PS5 control reported |
+| --- | --- |
+| Focus on person / aim | Hold L2 |
+| Talk / interact | Cross (×) |
+| Threaten teller | Square (□) |
+| Collect cash | Triangle (△) |
+| Jump / climb | Cross (×) in the pursuit section (contextual prompt) |
+
+Note: contextual controls can differ by interaction and on-screen prompt. Do not treat this table as a complete universal GTA VI control scheme.
+
+## What was and was not directly reviewed
+
+- The YouTube result found is **GTA 6 - Prologue [Full Walkthrough - PS5 4K]** by verified channel GTA Series Videos. Search metadata exposes the title, description, platform, and chapter markers at 0:16, 5:42, 6:40, 10:42, and 16:28.
+- The YouTube watch page could not be opened by the research browser, so this work does **not** claim a verified full playback or frame-by-frame viewing of the entire video.
+- The event sequence and controls were cross-checked against VGC, PowerPyx, GTABase, GTAnswers, and Push Square walkthrough material.
+- Details that require direct footage review (exact dialogue, shot framing, animation timing, precise movement paths, optional dialogue branches, QTE timing, and any route variations) remain unverified and should not be invented.
+
+## Original adaptation scope
+
+The Godot project in this repository uses original primitive 3D geometry, a simplified third-person character, original placeholder NPCs, touch controls, and gamepad actions. It is an independently authored adaptation of the mission's broad functional structure, not a recreation of Rockstar's proprietary assets, exact map, character likenesses, dialogue, cinematics, or source code.
+
+## Sources
+
+- YouTube full walkthrough metadata and chapter markers: https://www.youtube.com/watch?v=Zh6VrJuW_i8
+- VGC walkthrough: https://www.videogameschronicle.com/guide/gta-6-prologue-mission-walkthrough/
+- PowerPyx walkthrough: https://www.powerpyx.com/gta-6-prologue-walkthrough
+- GTABase mission guide: https://www.gtabase.com/missions/gta-6/prologue
+- GTAnswers mission walkthrough: https://gtanswers.com/walkthrough/mission-01/
+- Push Square walkthrough: https://www.pushsquare.com/guides/gta-6-prologue-walkthrough
+
+## Engine and Android feasibility
+
+Godot 4.8 is selected for the first 3D implementation because the official Android documentation supports Android export, and the engine supports mobile controller input. The official Godot Android library can also be embedded in an existing Kotlin application, but that route requires host-Activity lifecycle integration and an AAR exported from a Godot project. This first iteration is built as a separate Android game package so the existing Kotlin launcher and its local MP4 playback remain intact while the 3D scene is validated.
+
+Relevant official docs:
+- Android embedding: https://docs.godotengine.org/en/latest/tutorials/platform/android/embedding_in_android_projects.html
+- Gamepad input: https://docs.godotengine.org/en/stable/tutorials/inputs/controllers_gamepads_joysticks.html
+- Android export: https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_android.html
+- CLI export: https://docs.godotengine.org/en/4.5/tutorials/editor/command_line_tutorial.html
