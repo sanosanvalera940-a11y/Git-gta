@@ -77,6 +77,11 @@ if "IntroShotTwo" not in cinematic_cpp or "PrologueShotThree" not in cinematic_c
 mission_cpp = (project / "Source/VODKAPort/Private/VPMissionSubsystem.cpp").read_text(encoding="utf-8")
 if "SaveCurrentGame()" not in mission_cpp or "OnContinueClicked" not in menu_cpp:
     fail("Objective autosave / Continue flow is missing")
+world_cpp = (project / "Source/VODKAPort/Private/VPWorldBlockout.cpp").read_text(encoding="utf-8")
+hud_cpp = (project / "Source/VODKAPort/Private/VPObjectiveHUDWidget.cpp").read_text(encoding="utf-8")
+controller_cpp = (project / "Source/VODKAPort/Private/VPPlayerController.cpp").read_text(encoding="utf-8")
+if "TryInteract()" not in world_cpp or "OnInteractClicked" not in hud_cpp or "EKeys::Gamepad_FaceButton_Left" not in controller_cpp:
+    fail("Contextual touch/gamepad interaction path is missing")
 if "bAlwaysShowTouchInterface=True" not in input_ini:
     fail("Android touch interface is not configured to remain visible")
 
