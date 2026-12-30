@@ -101,11 +101,11 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                     showController, { showController = it }, controllerAlpha, { controllerAlpha = it },
                     controllerScale, { controllerScale = it }, { page = "HOME" })
                 "ABOUT" -> AboutPage { page = "HOME" }
-                "MISSION" -> MissionGame { page = "HOME" }
+                "MISSION" -> { status = onLaunchGame(gamePackage); page = "HOME" }
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
                 else -> HomePage(status, { status = onLaunchGame(gamePackage) },
-                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" }, { page = "MISSION" })
+                    { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" }, { status = onLaunchGame(gamePackage) })
             }
         }
     }
