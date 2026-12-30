@@ -95,6 +95,19 @@ bool UVPMissionSubsystem::IsMissionComplete() const
         && ActiveObjectiveIndex >= CurrentObjectives.Num();
 }
 
+void UVPMissionSubsystem::RestoreProgress(FName MissionId, const TArray<FName>& Completed, int32 ObjectiveIndex)
+{
+    CompletedMissions = Completed;
+    CurrentMission = MissionId;
+    BuildObjectiveList(MissionId);
+    ActiveObjectiveIndex = FMath::Clamp(ObjectiveIndex, 0, CurrentObjectives.Num());
+    for (int32 Index = 0; Index < ActiveObjectiveIndex; ++Index)
+    {
+        CurrentObjectives[Index].bCompleted = true;
+    }
+    BroadcastActiveObjective();
+}
+
 void UVPMissionSubsystem::BroadcastActiveObjective()
 {
     OnObjectiveChanged.Broadcast(GetActiveObjectiveId(), GetActiveObjectiveText());
