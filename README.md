@@ -1,18 +1,35 @@
 # VODKA PORT 0.1
 
-Android launcher prototype (Kotlin, Jetpack Compose, AndroidX Media3/ExoPlayer).
+Independent Android launcher and original playable 2D mission adaptation inspired by the broad structure of an opening crime-game prologue. This project is not affiliated with Rockstar Games and does not contain GTA VI.
 
 ## Startup video
-The launcher plays a bundled local MP4 at startup from `app/src/main/res/raw/intro.mp4`. It starts on black, uses Media3 ExoPlayer, fits the original video aspect ratio, fades in/out, and then opens the launcher menu. Playback does not require internet access.
+The launcher plays the bundled local MP4 from `app/src/main/res/raw/intro.mp4` using Media3 ExoPlayer. It starts on black, preserves the video's aspect ratio, fades in/out and then opens the launcher menu. Playback does not require internet access.
 
-**Asset required for a successful APK build:** upload the provided `1000146519.mp4` to `app/src/main/res/raw/intro.mp4`. The video must be committed at this path; it is packaged into the APK as an Android raw resource.
+## First mission — playable adaptation
+Open **ПЕРВАЯ МИССИЯ** from the launcher. The current Android build contains an original top-down 2D mission sequence with:
+- prison cell interaction and a prison corridor objective;
+- an original pawn/loan-store robbery sequence (aim, threaten, collect);
+- a quick-time escape interaction;
+- a police-chase route and return-to-coffee-shop objective;
+- a scripted story ending and mission-complete state.
+
+Movement uses the on-screen directional pad. Use **L2** to aim, **УГРОЖАТЬ** to intimidate the cashier, **ВЗАИМОДЕЙСТВИЕ** to talk/collect/advance, and **□** for the quick-time sequence. Move close to the highlighted objective before using an action.
+
+This is a compact 2D playable adaptation, not a 3D recreation of GTA VI, its original map, character models, dialogue, animation, or proprietary mission assets. The mission logic and artwork in this repository are original.
+
+## Controller test
+The separate **CONTROLLER TEST** screen checks the virtual DualSense-style buttons and analog sticks. It is an input demonstration, not a system-wide gamepad mapper. The mission currently uses its own touch directional controls.
 
 ## Build
-GitHub Actions builds a debug APK on each push. Open **Actions** and download the `vodka-port-debug-apk` artifact from a successful run. The workflow checks that the MP4 exists before building.
+GitHub Actions builds a debug APK on each push. Open **Actions** and download the `vodka-port-debug-apk` artifact from a successful run.
 
-Local requirements: Android SDK Platform 35, JDK 17, Gradle 8.9+. Run `gradle assembleDebug`.
+Local requirements: Android SDK Platform 35, JDK 17, Gradle 8.9+. Run:
+
+```bash
+gradle testDebugUnitTest assembleDebug --stacktrace
+```
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Notes
-The Play action launches a separately installed compatible Android application by package name. This project does not contain GTA VI or Rockstar game assets. The on-screen controller is a local input demo; a separate game must integrate the input interface to receive its events.
+## Important
+The Play action launches a separately installed compatible Android application by package name. It does not launch GTA VI. An official or technically compatible Android game build would be required to run the original GTA VI on Android.
