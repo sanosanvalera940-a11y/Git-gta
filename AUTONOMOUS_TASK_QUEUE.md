@@ -3,50 +3,42 @@
 Updated: 2026-12-30
 
 ## Completed source milestones (not engine-verified)
-- [x] Audit existing Kotlin/Godot repository and preserve working MP4 launcher.
-- [x] Create UE 5.9 project descriptor, module and game/editor targets.
-- [x] Add third-person character/camera, basic movement/look/jump mappings and placeholder mannequin.
-- [x] Add runtime primitive district blockout and player start fallback.
-- [x] Add Story Mode / Free Mode UMG selection source.
-- [x] Add Prologue and Gone Fishing objective sequence data, HUD, and overlap checkpoint triggers (generic test route).
-- [x] Add save-game data structure and save/load subsystem source.
-- [x] Add sprint, crouch, jump and aim-camera zoom input actions.
-- [x] Add research database and source/access log.
-- [x] Add structural CI validation workflow.
+- [x] Audit existing Kotlin/Godot repository and preserve the local MP4 launcher.
+- [x] Create UE 5.9 project descriptor, C++ module and game/editor targets.
+- [x] Add third-person player/controller/camera and baseline keyboard/gamepad input.
+- [x] Add Story/Free menu, mission state, HUD, save/load source and cinematic timing source.
+- [x] Preserve legacy primitive blockout source but stop spawning it from GameMode.
+- [x] Find and import Open GTA 6 Map vector data under CC BY 4.0 with attribution.
+- [x] Generate runtime 3D land, all road classes, railway and shallow-water mesh source.
+- [x] Add dataset/source validation script and GitHub Actions step.
 
 ## Active priority order
-1. Compile UE C++ source using an installed Unreal Engine 5.9 build; fix all UHT/compiler errors.
-2. Verify the vector world loads and its mesh collision works; profile the generated geometry on Android.
-3. Add real height/elevation data with documented alignment and confidence; the current coastline mesh is flat.
-4. Add contextual prompt visibility and interaction range tests; verify touch/gamepad interaction and autosave in a compiled UE runtime.
-5. Replace cinematic blockout with rigged original Lucia/Jason models, facial/body animation, audio, lighting and authored camera tracks.
-6. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
-3. Create a persistent boot map and replace primitive city blocks with original modular environment assets.
-4. Add custom UMG mobile controls (left stick, right camera drag, action buttons) and Bluetooth controller validation.
-5. Integrate the existing MP4 launch flow with a packaged UE runtime without breaking the current Godot fallback.
-6. Add Sequencer opening scene and safe possession/camera/input handoff.
-7. Add one fully drivable original vehicle and handling test area.
-8. Add NPC navigation/behavior and a small police response loop.
-9. Add streamed district chunks, LOD/HLOD and Android device profiles.
-10. Add save/load, settings, quality tiers and final Android packaging.
-11. Profile on physical Android hardware; fix crashes, thermal throttling and memory pressure.
+1. [ ] Compile the Unreal C++ module with UE 5.9; fix UHT/compiler errors.
+2. [ ] Open the project and render the Leonida world; verify land/water mesh orientation, roads, labels and collision.
+3. [ ] Verify Android packaging stages and loads the JSON data; profile geometry and memory on ARM64.
+4. [ ] Add a documented elevation source and terrain relief with georeferencing/confidence metadata.
+5. [ ] Build bridges, coast transitions, detailed water and the missing region-specific environment layers.
+6. [ ] Convert runtime-generated world into editor-authored World Partition/streaming cells and test region loading.
+7. [ ] Create original modular buildings and interiors; start with the prison and mission-critical locations.
+8. [ ] Create original Lucia/Jason production models, skeletons, facial rigs and Animation Blueprints.
+9. [ ] Add locomotion, interaction, vehicle, combat and cinematic animation assets.
+10. [ ] Add licensed/original dialogue, ambience, footsteps, vehicles, radio and music.
+11. [ ] Build mission-authentic prison/Keys environments and complete the Prologue gameplay loop.
+12. [ ] Add one working Chaos vehicle, then expand vehicle classes.
+13. [ ] Add NPC navigation/behavior and a tested police/wanted-level loop.
+14. [ ] Implement custom mobile controls and DualSense/Android gamepad mapping.
+15. [ ] Integrate the existing MP4 intro into packaged UE runtime without breaking Kotlin/Godot fallback.
+16. [ ] Add quality profiles, LOD/HLOD, texture budgets and Android profiling.
+17. [ ] Produce and test an Unreal Android APK on a physical device.
 
 ## Hard blockers
-- UE 5.9 is not installed in the current execution environment, so UnrealBuildTool, shader cooking and APK packaging cannot be executed here.
-- A physical Android device is not attached to this execution environment.
-- Epic Engine access/source binaries and platform licensing cannot be bypassed.
+- Unreal Engine 5.9/UnrealBuildTool is not installed in this execution environment; UE compilation, cooking and APK packaging cannot be performed here.
+- No physical Android device is attached to this execution environment.
+- The vector dataset is community-produced and licensed CC BY 4.0; it is not Rockstar source geometry and does not provide elevation/building meshes.
+- No independently verified, legally reusable full 3D FBX/OBJ/GLB/Unreal map was found.
 
 ## Queue rules
-- Never remove Kotlin/Godot until UE APK is built and device-tested.
-- Do not create fake .uasset files or claim a source scaffold is a packaged game.
-- Record blockers and continue with source/research tasks that do not depend on them.
-
-
-## Leonida world expansion queue
-- [ ] Verify imported map geometry in Unreal Editor and Android runtime.
-- [ ] Add detailed elevation/heightmap source with georeferencing and confidence metadata.
-- [ ] Add the remaining road classes and railways as separately optimized mesh layers.
-- [ ] Build road junctions, bridges, shore transitions and detailed water bodies.
-- [ ] Add region-specific terrain and vegetation layers for Vice City, Keys, Grassrivers, Port Gellhorn, Ambrosia and Mount Kalaga; only add boundaries/coordinates where sources support them.
-- [ ] Create modular original buildings and interiors, beginning with the prison and mission-critical locations.
-- [ ] Convert the runtime world to editor-authored World Partition/streaming cells after a successful UE editor build.
+- Never remove Kotlin/Godot or the MP4 until the UE APK is built and device-tested.
+- Do not mark runtime systems complete based on source presence alone.
+- Do not create fake .uasset files or claim an uncompiled source project is playable.
+- Record blockers and continue with source/research work that does not depend on them.
