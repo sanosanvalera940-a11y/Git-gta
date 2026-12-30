@@ -117,11 +117,24 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                     { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" },
                     { status = onLaunchGame(gamePackage) },
                     {
+                        val psRemotePlayPackage = "com.playstation.remoteplay"
                         try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.playstation.com/en-gb/remote-play.html/")))
-                            status = "Открыта страница PS Remote Play. Установи приложение и войди в аккаунт PSN."
+                            val appIntent = context.packageManager.getLaunchIntentForPackage(psRemotePlayPackage)
+                            if (appIntent != null) {
+                                context.startActivity(appIntent)
+                                status = "Запущен PS Remote Play. Подключись к своей PS5 с установленной GTA VI."
+                            } else {
+                                val storeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${psRemotePlayPackage}"))
+                                try {
+                                    context.startActivity(storeIntent)
+                                    status = "Открой страницу PS Remote Play в Google Play и установи приложение."
+                                } catch (_: Exception) {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${psRemotePlayPackage}")))
+                                    status = "Открыта официальная страница PS Remote Play в Google Play."
+                                }
+                            }
                         } catch (error: Exception) {
-                            status = "Не удалось открыть PS Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
+                            status = "Не удалось открыть PS Remote Play: ${error.localizedMessage ?: "ошибка запуска"}"
                         }
                     })
             }
@@ -249,7 +262,7 @@ private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onP
         MenuButton("PLAY GTA VI", "Открыть оригинальную игру через Xbox Remote Play", onPlay, true)
         MenuButton("3D PROTOTYPE DEMO", "Самостоятельная тестовая сцена — не GTA VI", onDemo)
         MenuButton("PROLOGUE BLOCKOUT", "Ранняя независимая игровая адаптация — не оригинальная миссия", onMission)
-        MenuButton("PLAY GTA VI • PS5 REMOTE PLAY", "Открыть официальный PS Remote Play для Android", onRemotePlay)
+        MenuButton("PLAY GTA VI • PS5 REMOTE PLAY", "Запустить PS Remote Play или установить из Google Play", onRemotePlay)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
         Spacer(Modifier.height(18.dp))
