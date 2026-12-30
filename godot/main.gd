@@ -31,7 +31,8 @@ var objective_text := [
 	"Наведи L2 на кассира и нажми □, чтобы потребовать деньги.",
 	"Забери деньги со стойки кнопкой △.",
 	"Сбрось захват: нажми □ три раза.",
-	"Уйди от полиции и вернись к кофейне. При приближении срабатывает сюжетный арест.",
+	"Уйди от полиции через переулок к точке выхода.",
+	"Вернись к кофейне. При приближении срабатывает сюжетный арест.",
 	"ПРОЛОГ ЗАВЕРШЁН"
 ]
 var stage_title := [
@@ -40,6 +41,7 @@ var stage_title := [
 	"PAYDAY LOANS  /  ОГРАБЛЕНИЕ",
 	"PAYDAY LOANS  /  ЗАБРАТЬ ДЕНЬГИ",
 	"PAYDAY LOANS  /  QTE",
+	"VICE CITY  /  ПОГОНЯ В ПЕРЕУЛКЕ",
 	"VICE CITY  /  ВОЗВРАЩЕНИЕ К КОФЕЙНЕ",
 	"МИССИЯ ЗАВЕРШЕНА"
 ]
@@ -97,6 +99,9 @@ func _process(delta: float) -> void:
 		look_delta = Vector2.ZERO
 
 	if stage == 5 and not ending_triggered and _near_goal():
+		ending_triggered = true
+		_return_to_counselor()
+	if stage == 6 and not ending_triggered and _near_goal():
 		ending_triggered = true
 		_finish_prologue()
 	if police_active and is_instance_valid(police) and stage == 5:
@@ -331,16 +336,23 @@ func _build_stage() -> void:
 			goal = Vector3(0, 0, -5)
 			player.position = Vector3(0, 0.1, 7)
 		5:
-			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
-			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
-			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
-			_add_box("CarB", Vector3(7, 0.65, 5), Vector3(3.6, 1.3, 2), Color(0.45, 0.18, 0.23))
+			_add_box("AlleyWallA", Vector3(-7, 2, 0), Vector3(0.5, 4, 24), Color(0.28, 0.31, 0.34))
+			_add_box("AlleyWallB", Vector3(7, 2, 0), Vector3(0.5, 4, 24), Color(0.34, 0.29, 0.3))
+			_add_box("Garage", Vector3(0, 1.6, -11), Vector3(8, 3.2, 2), Color(0.43, 0.38, 0.32))
+			_add_box("Skip", Vector3(-3, 0.7, -3), Vector3(2.2, 1.4, 1.4), Color(0.28, 0.42, 0.35))
 			_add_npc("PoliceOfficer", Vector3(-5, 0, 7), Color(0.13, 0.24, 0.58))
 			goal = Vector3(0, 0, -10)
 			player.position = Vector3(0, 0.1, 8)
 			police = _make_npc("PolicePursuit", Vector3(-5, 0, 7), Color(0.1, 0.25, 0.8))
 			level_root.add_child(police)
 			police_active = true
+		6:
+			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
+			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
+			_add_box("CafeWindow", Vector3(0, 1.8, -8.85), Vector3(4, 1.3, 0.12), Color(0.2, 0.55, 0.62))
+			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
+			goal = Vector3(0, 0, -10)
+			player.position = Vector3(0, 0.1, 8)
 		_:
 			goal = Vector3.ZERO
 			player.position = Vector3.ZERO
@@ -411,7 +423,7 @@ func _near_goal() -> bool:
 	return player.global_position.distance_to(goal) < 2.7
 
 func _cross_action() -> void:
-	if stage == 5:
+	if stage == 5 or stage == 6:
 		_jump()
 	else:
 		_interact()
@@ -427,7 +439,9 @@ func _interact() -> void:
 	elif stage == 1:
 		await _advance_stage("Кабинет консультанта. Воспоминание переносит Люсию к ограблению.")
 	elif stage == 5:
-		_show_hint("Подойди к кофейне: сюжетный арест произойдёт автоматически.")
+		_show_hint("Доберись до выхода из переулка.")
+	elif stage == 6:
+		_show_hint("Вернись к кофейне: арест произойдёт автоматически.")
 	else:
 		_show_hint("Сейчас используй контекстную кнопку на экране.")
 
@@ -461,6 +475,10 @@ func _collect_action() -> void:
 func _jump() -> void:
 	if player.is_on_floor():
 		player.velocity.y = 6.0
+
+func _return_to_counselor() -> void:
+	_show_hint("Короткая кат-сцена: рассказ Люсии возвращается в кабинет консультанта. Затем открывается финальный игровой отрезок.")
+	await _advance_stage("Возвращение к кофейне. Найди отмеченный вход.")
 
 func _finish_prologue() -> void:
 	_show_hint("Пакет с краской раскрывается. Люсию задерживают; в финальной сцене раскрывается судьба ребёнка, оставленного в кофейне.")
