@@ -74,7 +74,7 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
     var introPlayed by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf("HOME") }
     var status by remember { mutableStateOf("ГОТОВ К НАСТРОЙКЕ") }
-    var gamePackage by remember { mutableStateOf("") }
+    var gamePackage by remember { mutableStateOf("com.vodkaport.game3d") }
     var showController by remember { mutableStateOf(true) }
     var graphics by remember { mutableFloatStateOf(.65f) }
     var fps by remember { mutableFloatStateOf(60f) }
@@ -219,7 +219,7 @@ private fun HomePage(status: String, onPlay: () -> Unit, onSettings: () -> Unit,
         Text("PORT", color = Pink, fontSize = 42.sp, fontWeight = FontWeight.Black, letterSpacing = 12.sp)
         Text("ANDROID GAME LAUNCHER  •  v0.1", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(38.dp))
-        MenuButton("PLAY", "Запустить совместимую установленную игру", onPlay, true)
+        MenuButton("PLAY", "Запустить 3D-миссию VODKA PORT", onPlay, true)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
         MenuButton("ПЕРВАЯ МИССИЯ", "Сюжетная игровая адаптация: Prologue", onMission, true)
