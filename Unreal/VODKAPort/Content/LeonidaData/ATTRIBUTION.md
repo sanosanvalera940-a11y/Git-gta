@@ -13,9 +13,9 @@ Required attribution:
 
 Changes made for VODKA PORT 0.1:
 - Retained the source map coordinate system and map bounds.
-- Simplified coastline and district rings to reduce runtime geometry cost.
-- Selected only the `highway` and `main` road classes for the first mobile world layer.
-- Converted the source vectors into a runtime Unreal Engine procedural land grid and road ribbon mesh.
+- Simplified coastline, district and water rings plus road/rail linework to reduce runtime geometry cost.
+- Included all four source road classes (`highway`, `main`, `minor`, `street`) with simplified geometry; included railways and shallow-water polygons.
+- Converted the source vectors into runtime Unreal Engine procedural land, shallow-water, road and railway meshes.
 - Added no Rockstar game files, models, map artwork, screenshots, textures or audio.
 
 The upstream repository explicitly states that its CC BY 4.0 licence does not cover Rockstar Games' names, logos, game map artwork or in-game screenshots. Those assets are not included here.
