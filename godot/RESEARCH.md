@@ -64,10 +64,10 @@ Relevant official docs:
 ## Repository implementation status (2026-12-30)
 
 - Added a Godot 4.8 source project under `godot/` with generated 3D prison/store/street blockouts, a third-person CharacterBody3D, camera orbit input, virtual left stick, right-side touch camera look, sprint, jump, contextual interaction, and gamepad action mappings.
-- The Prologue flow is represented as six playable stages plus an ending state. The arrest is scripted on reaching the coffee-shop marker.
+- The Prologue flow is represented as eight scene states: prison cell, escort/counselor, robbery, cash pickup, struggle QTE, alley chase, coffee-shop return, and ending. The arrest is scripted on reaching the coffee-shop marker.
 - The existing Kotlin launcher remains responsible for playing the committed local `app/src/main/res/raw/intro.mp4`. Its Play action now opens `GodotGameActivity`, which hosts the Godot 4.8 project exported as an AAR inside the same Android application.
 - The first Godot Android export attempt passed the project initialization/editor validation step but failed because Android SDK package `build-tools/36.1.0` was missing in the CI image. The workflow was updated to install Android platforms 35/36 and build-tools 36.1.0 before exporting.
-- A successful Godot APK export has not yet been confirmed. No Android device playtest has been performed. The current character/NPCs are capsule placeholders and the environments are blockout geometry, not production art or final animation.
+- The separate Godot APK export and combined AAR/APK export have not yet been confirmed successful. No Android device playtest has been performed. The current character/NPCs are capsule placeholders and the environments are blockout geometry, not production art or final animation.
 
 
 ## Source discrepancy: police escape segment
