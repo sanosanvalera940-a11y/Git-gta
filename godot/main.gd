@@ -111,98 +111,271 @@ func _process(delta: float) -> void:
 
 
 func _play_prologue_cutscene() -> void:
-	# Original in-engine story introduction. It is intentionally separate
-	# from the user's MP4 launcher splash and plays before mission controls.
+	# A visible, self-contained in-engine prologue scene. The character is a
+	# procedural placeholder, not a ripped or official Rockstar asset.
 	cutscene_active = true
 	mission_label.visible = false
 	hint_label.visible = false
 	stick.visible = false
 	move_touch = Vector2.ZERO
 	player.velocity = Vector3.ZERO
+
+	# Wait one rendered frame so the Android Surface/Viewport and camera exist.
+	await get_tree().process_frame
+	if not is_instance_valid(camera) or not is_instance_valid(level_root):
+		push_warning("Cutscene fallback: camera or level root is unavailable.")
+		_finish_cutscene_fallback()
+		return
+	camera.make_current()
+	player.global_position = Vector3(0.0, 0.0, 7.0)
+	player.rotation = Vector3.ZERO
+	camera_pivot.position = Vector3(0.0, 1.45, 0.0)
+	camera_pivot.rotation = Vector3(-0.13, 0.0, 0.0)
+	camera.position = Vector3(0.0, 1.75, 5.2)
+	camera.fov = 52.0
 	camera.current = true
-	camera_pivot.rotation = Vector3(-0.12, 0.0, 0.0)
-	camera.position = Vector3(0.0, 2.8, 7.2)
+
+	var lucia := _create_cutscene_lucia(Vector3(0.0, 0.0, -1.8))
+	level_root.add_child(lucia)
+	var guard := _make_npc("CO_Wilson_Cutscene", Vector3(-3.2, 0.0, -4.8), Color(0.16, 0.23, 0.34))
+	level_root.add_child(guard)
+	guard.rotation.y = 0.35
 
 	cutscene_layer = CanvasLayer.new()
 	cutscene_layer.layer = 20
 	add_child(cutscene_layer)
 
+	# Never cover the rendered 3D scene with an opaque full-screen black frame.
 	var shade := ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.0, 1.0)
+	shade.color = Color(0.0, 0.0, 0.0, 0.52)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cutscene_layer.add_child(shade)
 
 	var top_bar := ColorRect.new()
-	top_bar.color = Color.BLACK
+	top_bar.color = Color(0.0, 0.0, 0.0, 0.82)
 	top_bar.anchor_right = 1.0
 	top_bar.offset_bottom = 58.0
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cutscene_layer.add_child(top_bar)
 
 	var bottom_bar := ColorRect.new()
-	bottom_bar.color = Color.BLACK
+	bottom_bar.color = Color(0.0, 0.0, 0.0, 0.82)
 	bottom_bar.anchor_top = 1.0
 	bottom_bar.anchor_right = 1.0
 	bottom_bar.offset_top = -112.0
+	bottom_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cutscene_layer.add_child(bottom_bar)
 
 	cutscene_title = Label.new()
 	cutscene_title.text = "VODKA PORT 0.1  /  PROLOGUE"
 	cutscene_title.position = Vector2(30, 17)
 	cutscene_title.add_theme_font_size_override("font_size", 19)
-	cutscene_title.add_theme_color_override("font_color", Color(0.95, 0.42, 0.66))
+	cutscene_title.add_theme_color_override("font_color", Color(0.98, 0.48, 0.68))
 	cutscene_layer.add_child(cutscene_title)
 
 	cutscene_subtitle = Label.new()
 	cutscene_subtitle.anchor_left = 0.08
-	cutscene_subtitle.anchor_right = 0.84
+	cutscene_subtitle.anchor_right = 0.88
 	cutscene_subtitle.anchor_top = 1.0
 	cutscene_subtitle.offset_top = -88.0
-	cutscene_subtitle.offset_bottom = -28.0
+	cutscene_subtitle.offset_bottom = -24.0
 	cutscene_subtitle.add_theme_font_size_override("font_size", 21)
-	cutscene_subtitle.add_theme_color_override("font_color", Color(1, 1, 1))
+	cutscene_subtitle.add_theme_color_override("font_color", Color.WHITE)
 	cutscene_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cutscene_layer.add_child(cutscene_subtitle)
 
-	var fade := create_tween()
-	fade.tween_property(shade, "color:a", 0.0, 1.0)
-	cutscene_subtitle.text = "HAMLET CORRECTIONAL. УТРО."
-	await get_tree().create_timer(2.4).timeout
-	if not is_instance_valid(cutscene_layer): return
-
-	cutscene_subtitle.text = "Люсия отбывает срок. За решёткой начинается её история."
-	var shot_one := create_tween()
-	shot_one.tween_property(camera_pivot, "rotation:y", -0.42, 2.8)
-	shot_one.parallel().tween_property(camera, "position", Vector3(-2.2, 2.35, 5.7), 2.8)
+	var fade_in := create_tween()
+	fade_in.tween_property(shade, "color:a", 0.12, 0.75)
+	cutscene_title.text = "HAMLET CORRECTIONAL  /  07:15 AM"
+	cutscene_subtitle.text = "Тюремная камера. Люсия молча смотрит на утренний свет за решёткой."
 	await get_tree().create_timer(2.8).timeout
-	if not is_instance_valid(cutscene_layer): return
+	if not _cutscene_is_valid():
+		return
 
-	cutscene_subtitle.text = "Каждый день здесь похож на предыдущий. Но сегодня всё изменится."
-	var shot_two := create_tween()
-	shot_two.tween_property(camera_pivot, "rotation:y", 0.38, 2.8)
-	shot_two.parallel().tween_property(camera, "position", Vector3(2.0, 2.15, 5.0), 2.8)
-	await get_tree().create_timer(2.8).timeout
-	if not is_instance_valid(cutscene_layer): return
-
-	cutscene_subtitle.text = "Охранник вызывает Люсию. Впереди — разговор, который вернёт её к прошлому."
-	var shot_three := create_tween()
-	shot_three.tween_property(camera_pivot, "rotation", Vector3(-0.18, 0.0, 0.0), 1.8)
-	shot_three.parallel().tween_property(camera, "position", Vector3(0.0, 2.45, 6.0), 1.8)
-	await get_tree().create_timer(2.2).timeout
-	if not is_instance_valid(cutscene_layer): return
-
-	cutscene_subtitle.text = "ПРОЛОГ"
 	cutscene_title.text = "LUCIA  /  HAMLET PRISON"
-	await get_tree().create_timer(1.4).timeout
+	cutscene_subtitle.text = "Люсия: «Сколько ещё дней я должна здесь провести?»"
+	var head: Node3D = lucia.get_node("HeadPivot")
+	var arm: Node3D = lucia.get_node("Arm_R")
+	var first_motion := create_tween()
+	first_motion.tween_property(head, "rotation:x", -0.12, 0.8)
+	first_motion.parallel().tween_property(arm, "rotation:z", -0.75, 0.8)
+	first_motion.parallel().tween_property(lucia, "rotation:y", 0.12, 1.0)
+	var shot_one := create_tween()
+	shot_one.tween_property(camera, "position", Vector3(-1.7, 1.45, 4.2), 2.5)
+	shot_one.parallel().tween_property(camera_pivot, "rotation:y", -0.22, 2.5)
+	await get_tree().create_timer(3.0).timeout
+	if not _cutscene_is_valid():
+		return
+
+	cutscene_subtitle.text = "CO WILSON: «Люсия. На выход. Тебя ждёт консультант.»"
+	var guard_move := create_tween()
+	guard_move.tween_property(guard, "position:z", -3.8, 1.1)
+	var shot_two := create_tween()
+	shot_two.tween_property(camera, "position", Vector3(2.0, 1.55, 4.4), 2.2)
+	shot_two.parallel().tween_property(camera_pivot, "rotation:y", 0.24, 2.2)
+	await get_tree().create_timer(2.8).timeout
+	if not _cutscene_is_valid():
+		return
+
+	cutscene_subtitle.text = "Люсия поднимается с койки. За дверью начинается следующий этап её истории."
+	var stand := create_tween()
+	stand.tween_property(lucia, "position:y", 0.08, 0.65)
+	stand.parallel().tween_property(head, "rotation:x", 0.0, 0.65)
+	stand.parallel().tween_property(arm, "rotation:z", 0.0, 0.65)
+	var close_shot := create_tween()
+	close_shot.tween_property(camera, "position", Vector3(0.0, 1.35, 3.5), 1.8)
+	close_shot.parallel().tween_property(camera_pivot, "rotation", Vector3(-0.1, 0.0, 0.0), 1.8)
+	await get_tree().create_timer(2.6).timeout
+	if not _cutscene_is_valid():
+		return
+
+	cutscene_subtitle.text = "ПРОЛОГ  /  ГЛАВА 1"
+	cutscene_title.text = "LUCIA"
+	await get_tree().create_timer(1.2).timeout
+	_finish_cutscene_fallback()
+
+
+func _create_cutscene_lucia(at: Vector3) -> Node3D:
+	var actor := Node3D.new()
+	actor.name = "Lucia_Cinematic_Character"
+	actor.position = at
+	actor.rotation.y = PI
+	actor.set_meta("character_type", "procedural_placeholder")
+
+	var body := MeshInstance3D.new()
+	body.name = "Torso"
+	var torso_mesh := CapsuleMesh.new()
+	torso_mesh.radius = 0.29
+	torso_mesh.height = 1.12
+	body.mesh = torso_mesh
+	body.position.y = 1.05
+	body.material_override = _material(Color(0.68, 0.31, 0.39))
+	actor.add_child(body)
+
+	var hips := MeshInstance3D.new()
+	var hips_mesh := SphereMesh.new()
+	hips_mesh.radius = 0.31
+	hips_mesh.height = 0.38
+	hips.mesh = hips_mesh
+	hips.position.y = 0.58
+	hips.scale = Vector3(1.0, 0.7, 0.72)
+	hips.material_override = _material(Color(0.48, 0.25, 0.3))
+	actor.add_child(hips)
+
+	var legs := MeshInstance3D.new()
+	var legs_mesh := CapsuleMesh.new()
+	legs_mesh.radius = 0.13
+	legs_mesh.height = 0.86
+	legs.mesh = legs_mesh
+	legs.position = Vector3(-0.16, 0.25, 0.0)
+	legs.material_override = _material(Color(0.22, 0.24, 0.27))
+	actor.add_child(legs)
+	var leg_right := legs.duplicate() as MeshInstance3D
+	leg_right.position.x = 0.16
+	actor.add_child(leg_right)
+
+	var head_pivot := Node3D.new()
+	head_pivot.name = "HeadPivot"
+	head_pivot.position.y = 1.78
+	actor.add_child(head_pivot)
+	var head := MeshInstance3D.new()
+	head.name = "Face"
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.225
+	head_mesh.height = 0.45
+	head.mesh = head_mesh
+	head.scale = Vector3(0.88, 1.0, 0.92)
+	head.material_override = _material(Color(0.72, 0.49, 0.38))
+	head_pivot.add_child(head)
+
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.245
+	hair_mesh.height = 0.5
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0.0, 0.075, 0.075)
+	hair.scale = Vector3(1.08, 1.0, 1.08)
+	hair.material_override = _material(Color(0.12, 0.075, 0.055))
+	head_pivot.add_child(hair)
+	var hair_back := MeshInstance3D.new()
+	var hair_back_mesh := SphereMesh.new()
+	hair_back_mesh.radius = 0.19
+	hair_back_mesh.height = 0.55
+	hair_back.mesh = hair_back_mesh
+	hair_back.position = Vector3(0.0, -0.19, 0.13)
+	hair_back.scale = Vector3(1.15, 1.35, 0.9)
+	hair_back.material_override = _material(Color(0.1, 0.06, 0.045))
+	head_pivot.add_child(hair_back)
+
+	for eye_x in [-0.075, 0.075]:
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.025
+		eye_mesh.height = 0.05
+		eye.mesh = eye_mesh
+		eye.position = Vector3(eye_x, 0.015, -0.196)
+		eye.material_override = _material(Color(0.055, 0.045, 0.04))
+		head_pivot.add_child(eye)
+
+	var arm_left := _create_lucia_arm("Arm_L", Vector3(-0.39, 1.43, 0.0), -0.42)
+	actor.add_child(arm_left)
+	var arm_right := _create_lucia_arm("Arm_R", Vector3(0.39, 1.43, 0.0), 0.42)
+	actor.add_child(arm_right)
+	return actor
+
+
+func _create_lucia_arm(label: String, at: Vector3, angle: float) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = label
+	pivot.position = at
+	pivot.rotation.z = angle
+	var sleeve := MeshInstance3D.new()
+	var sleeve_mesh := CapsuleMesh.new()
+	sleeve_mesh.radius = 0.115
+	sleeve_mesh.height = 0.78
+	sleeve.mesh = sleeve_mesh
+	sleeve.position.y = -0.31
+	sleeve.material_override = _material(Color(0.64, 0.29, 0.36))
+	pivot.add_child(sleeve)
+	var hand := MeshInstance3D.new()
+	var hand_mesh := SphereMesh.new()
+	hand_mesh.radius = 0.105
+	hand_mesh.height = 0.21
+	hand.mesh = hand_mesh
+	hand.position.y = -0.69
+	hand.material_override = _material(Color(0.72, 0.49, 0.38))
+	pivot.add_child(hand)
+	return pivot
+
+
+func _cutscene_is_valid() -> bool:
+	return is_instance_valid(cutscene_layer) and is_instance_valid(camera) and is_instance_valid(player)
+
+
+func _finish_cutscene_fallback() -> void:
 	if is_instance_valid(cutscene_layer):
 		cutscene_layer.queue_free()
+	if is_instance_valid(camera):
+		camera.current = true
+		camera.position = Vector3(0.0, 2.25, 5.2)
+		camera_pivot.position = Vector3(0.0, 1.45, 0.0)
+		camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+	if is_instance_valid(player):
+		player.position = Vector3(-4.0, 0.1, 5.0)
+		player.velocity = Vector3.ZERO
 	cutscene_active = false
-	mission_label.visible = true
-	hint_label.visible = true
-	stick.visible = true
-	camera.position = Vector3(0, 2.25, 5.2)
-	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+	if is_instance_valid(mission_label):
+		mission_label.visible = true
+	if is_instance_valid(hint_label):
+		hint_label.visible = true
+	if is_instance_valid(stick):
+		stick.visible = true
+	if is_instance_valid(cutscene_lucia):
+		cutscene_lucia.queue_free()
 	_show_hint("Кат-сцена завершена. Подойди к сокамернице и нажми × / ВЗАИМОДЕЙСТВИЕ.")
+
+
 
 func _setup_world_environment() -> void:
 	# Explicit lighting is mandatory on Android's Mobile renderer. Without a
