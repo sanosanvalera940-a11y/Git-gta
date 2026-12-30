@@ -55,6 +55,7 @@ var stage_title := [
 ]
 
 func _ready() -> void:
+	_setup_world_visuals()
 	_setup_input_map()
 	_create_player()
 	_create_hud()
@@ -476,11 +477,8 @@ func _build_stage() -> void:
 	if player_body: player_body.visible = true
 	if player_head: player_head.visible = true
 	if player_collision: player_collision.disabled = false
-	_add_box("Ground", Vector3(0, -0.35, 0), Vector3(28, 0.7, 28), Color(0.16, 0.19, 0.23))
-	_add_box("NorthWall", Vector3(0, 2, -14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
-	_add_box("SouthWall", Vector3(0, 2, 14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
-	_add_box("WestWall", Vector3(-14, 2, 0), Vector3(0.5, 4, 28), Color(0.25, 0.29, 0.35))
-	_add_box("EastWall", Vector3(14, 2, 0), Vector3(0.5, 4, 28), Color(0.25, 0.29, 0.35))
+	_add_box("Ground", Vector3(0, -0.35, 0), Vector3(100, 0.7, 100), Color(0.24, 0.27, 0.29))
+	_build_location_visuals()
 
 	match stage:
 		0:
@@ -542,6 +540,180 @@ func _build_stage() -> void:
 	marker.material_override = _material(Color(1.0, 0.74, 0.22, 0.78))
 	level_root.add_child(marker)
 	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+
+
+func _setup_world_visuals() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.055, 0.16, 0.29)
+	sky_mat.sky_horizon_color = Color(0.72, 0.48, 0.32)
+	sky_mat.ground_bottom_color = Color(0.055, 0.065, 0.075)
+	sky_mat.ground_horizon_color = Color(0.28, 0.22, 0.18)
+	sky.sky_material = sky_mat
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.62, 0.68, 0.78)
+	environment.ambient_light_energy = 0.72
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.15
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.56, 0.48, 0.4)
+	environment.fog_density = 0.0018
+	world.environment = environment
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.name = "LeonidaSun"
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_color = Color(1.0, 0.79, 0.62)
+	sun.light_energy = 1.45
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 55.0
+	add_child(sun)
+	var fill := OmniLight3D.new()
+	fill.name = "SoftWorldFill"
+	fill.position = Vector3(0, 7, 0)
+	fill.light_color = Color(0.55, 0.7, 1.0)
+	fill.light_energy = 0.65
+	fill.omni_range = 38.0
+	add_child(fill)
+
+func _build_location_visuals() -> void:
+	match stage:
+		0:
+			_build_prison_cell()
+		1:
+			_build_prison_corridor()
+		2, 3, 4:
+			_build_loan_store()
+		5:
+			_build_vicestreet()
+		6:
+			_build_coffee_shop_street()
+
+func _add_visual_box(label: String, pos: Vector3, size: Vector3, color: Color, roughness: float = 0.72) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_instance.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mesh_instance.material_override = mat
+	mesh_instance.position = pos
+	level_root.add_child(mesh_instance)
+	return mesh_instance
+
+func _add_cylinder_visual(label: String, pos: Vector3, radius: float, height: float, color: Color) -> void:
+	var item := MeshInstance3D.new()
+	item.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = height
+	item.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.8
+	item.material_override = mat
+	item.position = pos
+	level_root.add_child(item)
+
+func _add_area_light(pos: Vector3, color: Color, energy: float, radius: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = radius
+	level_root.add_child(light)
+
+func _build_prison_cell() -> void:
+	_add_visual_box("Cell_BackWall", Vector3(0, 2.2, -9), Vector3(20, 4.4, 0.5), Color(0.32, 0.37, 0.39))
+	_add_visual_box("Cell_LeftWall", Vector3(-9.8, 2.2, 0), Vector3(0.4, 4.4, 18), Color(0.25, 0.3, 0.32))
+	_add_visual_box("Cell_RightWall", Vector3(9.8, 2.2, 0), Vector3(0.4, 4.4, 18), Color(0.25, 0.3, 0.32))
+	_add_visual_box("Cell_Ceiling", Vector3(0, 4.45, 0), Vector3(20, 0.25, 18), Color(0.42, 0.44, 0.42))
+	_add_visual_box("WindowGlow", Vector3(0, 2.8, -8.7), Vector3(5.2, 2.0, 0.08), Color(0.42, 0.62, 0.7))
+	for x in [-2.5, -1.65, -0.8, 0, 0.8, 1.65, 2.5]:
+		_add_cylinder_visual("WindowBar", Vector3(x, 2.8, -8.55), 0.045, 2.2, Color(0.65, 0.68, 0.66))
+	_add_visual_box("BunkFrame_A", Vector3(-5.3, 0.62, -2.0), Vector3(3.2, 0.22, 1.5), Color(0.12, 0.15, 0.17))
+	_add_visual_box("Mattress_A", Vector3(-5.3, 0.82, -2.0), Vector3(3.0, 0.22, 1.35), Color(0.56, 0.58, 0.53))
+	_add_visual_box("BunkFrame_B", Vector3(5.0, 0.62, 2.5), Vector3(3.0, 0.22, 1.5), Color(0.12, 0.15, 0.17))
+	_add_visual_box("Mattress_B", Vector3(5.0, 0.82, 2.5), Vector3(2.8, 0.22, 1.3), Color(0.58, 0.52, 0.45))
+	_add_visual_box("CellTable", Vector3(1.5, 0.85, 1.2), Vector3(2.0, 0.12, 1.0), Color(0.28, 0.25, 0.2))
+	_add_area_light(Vector3(0, 3.8, 0), Color(1.0, 0.82, 0.62), 1.2, 14.0)
+	_add_visual_box("CellDoor", Vector3(0, 1.5, 8.7), Vector3(3.2, 3.0, 0.16), Color(0.17, 0.22, 0.24))
+
+func _build_prison_corridor() -> void:
+	_add_visual_box("Hall_LeftWall", Vector3(-9, 2.1, 0), Vector3(0.35, 4.2, 38), Color(0.32, 0.36, 0.36))
+	_add_visual_box("Hall_RightWall", Vector3(9, 2.1, 0), Vector3(0.35, 4.2, 38), Color(0.32, 0.36, 0.36))
+	_add_visual_box("Hall_Ceiling", Vector3(0, 4.25, 0), Vector3(18, 0.25, 38), Color(0.39, 0.41, 0.38))
+	for z in [-12, -5, 2, 9]:
+		_add_visual_box("FluorescentPanel", Vector3(0, 4.05, z), Vector3(4.0, 0.08, 1.0), Color(0.85, 0.91, 0.83))
+		_add_area_light(Vector3(0, 3.8, z), Color(0.76, 0.88, 1.0), 1.15, 10.0)
+	for x in [-6.5, 6.5]:
+		for z in [-10, -2, 6]:
+			_add_visual_box("CellDoorPanel", Vector3(x, 1.35, z), Vector3(2.4, 2.7, 0.16), Color(0.17, 0.23, 0.25))
+			for bar_x in [-0.75, -0.25, 0.25, 0.75]:
+				_add_cylinder_visual("DoorBars", Vector3(x + bar_x, 1.4, z - 0.1), 0.035, 2.1, Color(0.65, 0.68, 0.65))
+	_add_visual_box("CounselorDoor", Vector3(0, 1.5, -16), Vector3(4.0, 3.0, 0.2), Color(0.28, 0.19, 0.15))
+	_add_visual_box("Desk", Vector3(0, 0.85, -11), Vector3(4.5, 0.18, 1.8), Color(0.28, 0.19, 0.13))
+	_add_visual_box("DeskFront", Vector3(0, 0.45, -10.25), Vector3(4.5, 0.8, 0.18), Color(0.22, 0.15, 0.12))
+
+func _build_loan_store() -> void:
+	_add_visual_box("Store_BackWall", Vector3(0, 2.6, -10), Vector3(22, 5.2, 0.35), Color(0.75, 0.69, 0.57))
+	_add_visual_box("Store_LeftWall", Vector3(-10.8, 2.6, -1), Vector3(0.35, 5.2, 18), Color(0.63, 0.59, 0.5))
+	_add_visual_box("Store_RightWall", Vector3(10.8, 2.6, -1), Vector3(0.35, 5.2, 18), Color(0.63, 0.59, 0.5))
+	_add_visual_box("Store_Ceiling", Vector3(0, 5.25, -1), Vector3(22, 0.25, 18), Color(0.55, 0.53, 0.47))
+	_add_visual_box("Store_CounterTop", Vector3(0, 1.25, -6.2), Vector3(9, 0.18, 1.6), Color(0.19, 0.16, 0.13))
+	_add_visual_box("Store_CounterFront", Vector3(0, 0.62, -5.55), Vector3(9, 1.2, 0.22), Color(0.42, 0.29, 0.19))
+	_add_visual_box("TellerWindow", Vector3(0, 2.5, -9.72), Vector3(5.5, 1.5, 0.12), Color(0.18, 0.31, 0.32))
+	_add_visual_box("CashHereSign", Vector3(0, 3.65, -9.65), Vector3(5.2, 0.65, 0.12), Color(0.12, 0.35, 0.29))
+	_add_visual_box("StoreLogo", Vector3(0, 4.65, -9.65), Vector3(7.5, 0.55, 0.12), Color(0.73, 0.47, 0.18))
+	for x in [-8.5, 8.5]:
+		_add_visual_box("StorePoster", Vector3(x, 2.6, -9.72), Vector3(1.5, 2.2, 0.12), Color(0.35, 0.43, 0.38))
+	for x in [-8, -5, 5, 8]:
+		_add_area_light(Vector3(x, 4.7, -1), Color(1.0, 0.83, 0.65), 0.85, 9.0)
+	_add_visual_box("WaitingBench", Vector3(-7.5, 0.55, 1.5), Vector3(3.2, 0.35, 0.8), Color(0.22, 0.18, 0.15))
+
+func _build_vicestreet() -> void:
+	_add_visual_box("Road", Vector3(0, 0.015, 0), Vector3(32, 0.08, 70), Color(0.075, 0.085, 0.095))
+	_add_visual_box("Sidewalk_L", Vector3(-11, 0.08, 0), Vector3(4, 0.18, 70), Color(0.53, 0.49, 0.4))
+	_add_visual_box("Sidewalk_R", Vector3(11, 0.08, 0), Vector3(4, 0.18, 70), Color(0.53, 0.49, 0.4))
+	for z in range(-30, 31, 8):
+		_add_visual_box("LaneDash", Vector3(0, 0.07, z), Vector3(0.16, 0.025, 3.2), Color(0.88, 0.77, 0.55))
+	for side in [-1, 1]:
+		for z in [-25, -12, 2, 16, 29]:
+			var h := 7.0 + float(abs(z) % 4)
+			var facade_color := Color(0.78, 0.54, 0.38) if side < 0 else Color(0.47, 0.58, 0.62)
+			_add_visual_box("ViceCity_Building", Vector3(side * 17, h * 0.5, z), Vector3(9, h, 9), facade_color)
+			_add_visual_box("FacadeRoofTrim", Vector3(side * 17, h + 0.12, z), Vector3(9.2, 0.25, 9.2), Color(0.91, 0.66, 0.42))
+			for floor_y in [2.0, 4.2, 6.2]:
+				for win_x in [-2.5, 0, 2.5]:
+					_add_visual_box("LitWindow", Vector3(side * 17 + win_x, floor_y, z - 4.56), Vector3(1.55, 1.15, 0.08), Color(0.23, 0.55, 0.63))
+		for z in [-19, 8, 25]:
+			_add_cylinder_visual("PalmTrunk", Vector3(side * 10.5, 2.2, z), 0.22, 4.4, Color(0.39, 0.25, 0.15))
+			for a in range(0, 360, 60):
+				var frond := _add_visual_box("PalmFrond", Vector3(side * 10.5 + cos(deg_to_rad(a)) * 1.15, 4.4, z + sin(deg_to_rad(a)) * 1.15), Vector3(0.22, 0.12, 2.6), Color(0.18, 0.38, 0.22))
+				frond.rotation.y = deg_to_rad(a)
+	_add_visual_box("AlleyDumpster", Vector3(-5.8, 0.7, -7), Vector3(2.0, 1.4, 2.4), Color(0.16, 0.32, 0.27))
+	_add_visual_box("FireEscape", Vector3(6.6, 3.4, -1), Vector3(0.25, 0.18, 5), Color(0.15, 0.18, 0.2))
+	_add_area_light(Vector3(0, 6, 0), Color(0.42, 0.66, 1.0), 1.1, 22.0)
+
+func _build_coffee_shop_street() -> void:
+	_build_vicestreet()
+	_add_visual_box("Cafe_Facade", Vector3(0, 2.2, -11), Vector3(10, 4.4, 1.0), Color(0.83, 0.69, 0.49))
+	_add_visual_box("Cafe_Glass", Vector3(0, 1.9, -10.43), Vector3(6.2, 2.5, 0.08), Color(0.15, 0.39, 0.45))
+	_add_visual_box("Cafe_Door", Vector3(3.8, 1.5, -10.38), Vector3(1.25, 3.0, 0.12), Color(0.27, 0.19, 0.14))
+	_add_visual_box("Cafe_Awning", Vector3(0, 3.8, -9.9), Vector3(11, 0.55, 1.6), Color(0.75, 0.24, 0.22))
+	_add_visual_box("Cafe_Sign", Vector3(0, 4.55, -10.38), Vector3(7.5, 0.65, 0.12), Color(0.14, 0.27, 0.25))
+	_add_visual_box("Cafe_Terrace", Vector3(-4.5, 0.65, -6.8), Vector3(4.0, 0.12, 2.8), Color(0.32, 0.25, 0.19))
+	for x in [-5.5, -3.5]:
+		_add_cylinder_visual("CafeTableLeg", Vector3(x, 0.35, -6.8), 0.07, 0.65, Color(0.12, 0.12, 0.12))
+		_add_cylinder_visual("CafeTable", Vector3(x, 0.72, -6.8), 0.62, 0.1, Color(0.23, 0.17, 0.13))
+	_add_area_light(Vector3(0, 4.0, -8.5), Color(1.0, 0.62, 0.36), 1.4, 15.0)
 
 func _create_escape_car(position: Vector3) -> void:
 	car = CharacterBody3D.new()
