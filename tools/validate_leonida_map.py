@@ -62,6 +62,19 @@ for polygon_index, polygon in enumerate(land):
                 fail("Coastline coordinate lies outside map bounds")
             point_count += 1
 
+for polygon_index, polygon in enumerate(surface):
+    if not polygon or len(polygon[0]) < 3:
+        fail(f"Invalid shallow-water polygon {polygon_index}")
+    for ring in polygon:
+        if len(ring) < 3:
+            fail(f"Invalid shallow-water ring in polygon {polygon_index}")
+
+rail_points = 0
+for rail in rails:
+    if len(rail.get("p", [])) < 2:
+        fail("Railway feature has fewer than two points")
+    rail_points += len(rail["p"])
+
 road_points = 0
 for road in roads:
     if road.get("k") not in ("highway", "main", "minor", "street"):
@@ -87,11 +100,11 @@ world_cpp = (PROJECT / "Source/VODKAPort/Private/VPLeonidaWorld.cpp").read_text(
 engine_ini = (PROJECT / "Config/DefaultEngine.ini").read_text(encoding="utf-8")
 if "AVPLeonidaWorld" not in game_mode or "AVPWorldBlockout" in game_mode:
     fail("GameMode is not spawning the vector Leonida world")
-for token in ("leonida_vector_map.json", "BuildLand(", "BuildMajorRoads(", "BuildRailways(", "BuildShallowWater(", "CreateMeshSection_LinearColor"):
+for token in ("leonida_vector_map.json", "BuildLand(", "BuildRoadNetwork(", "BuildRailways(", "BuildShallowWater(", "CreateMeshSection_LinearColor"):
     if token not in world_cpp:
         fail(f"Runtime 3D world generator missing: {token}")
 if 'DirectoriesToAlwaysStageAsNonUFS=(Path="Content/LeonidaData")' not in engine_ini:
     fail("Leonida vector data is not staged for packaged builds")
 
-print(f"Leonida data validation passed: {len(land)} coastline polygons / {point_count} points, {len(roads)} road features / {road_points} points, {len(rails)} railways, {len(surface)} shallow-water polygons, {len(districts)} districts.")
+print(f"Leonida data validation passed: {len(land)} land polygons / {point_count} points, {len(roads)} road features / {road_points} points, {len(rails)} railways / {rail_points} points, {len(surface)} shallow-water polygons, {len(districts)} districts.")
 print("This validates vector data and source wiring only; it does NOT compile Unreal, generate heightmaps, cook assets or test Android.")
