@@ -105,12 +105,21 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                 "MISSION" -> { status = onLaunchGame(gamePackage); page = "HOME" }
                 "GAME" -> GameDemo(showController, controllerAlpha, controllerScale,
                     { showController = !showController }, { page = "HOME" })
-                else -> HomePage(status, runtimeProbe, { status = onLaunchGame(gamePackage) },
+                else -> HomePage(status, runtimeProbe,
+                    {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/remoteplay")))
+                            status = "Открыт Xbox Remote Play. Войди в аккаунт и выбери свою консоль."
+                        } catch (error: Exception) {
+                            status = "Не удалось открыть Xbox Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
+                        }
+                    },
                     { page = "SETTINGS" }, { page = "ABOUT" }, { page = "GAME" },
                     { status = onLaunchGame(gamePackage) },
                     {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/remoteplay")))
+                            status = "Открыт Xbox Remote Play. Войди в аккаунт и выбери свою консоль."
                         } catch (error: Exception) {
                             status = "Не удалось открыть Xbox Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
                         }
@@ -237,12 +246,12 @@ private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onP
         Text("PORT", color = Pink, fontSize = 42.sp, fontWeight = FontWeight.Black, letterSpacing = 12.sp)
         Text("ANDROID GAME LAUNCHER  •  v0.1", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp)
         Spacer(Modifier.height(38.dp))
-        MenuButton("PLAY", "Запустить 3D-миссию VODKA PORT", onPlay, true)
-        MenuButton("GTA VI • XBOX REMOTE PLAY", "Открыть оригинальную игру с Xbox Series X|S по сети", onRemotePlay, true)
+        MenuButton("PLAY GTA VI", "Открыть оригинальную игру через Xbox Remote Play", onPlay, true)
+        MenuButton("3D PROTOTYPE DEMO", "Самостоятельная тестовая сцена — не GTA VI", onDemo)
+        MenuButton("PROLOGUE BLOCKOUT", "Ранняя независимая игровая адаптация — не оригинальная миссия", onMission)
+        MenuButton("REMOTE PLAY SETUP", "Повторно открыть подключение к Xbox", onRemotePlay)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
-        MenuButton("ПЕРВАЯ МИССИЯ", "Сюжетная игровая адаптация: Prologue", onMission, true)
-        MenuButton("CONTROLLER TEST", "Проверка виртуального геймпада", onDemo)
         Spacer(Modifier.height(18.dp))
         Text(status, color = White.copy(alpha = .7f), fontSize = 11.sp)
         Spacer(Modifier.height(8.dp))
