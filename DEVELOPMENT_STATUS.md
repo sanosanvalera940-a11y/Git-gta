@@ -66,3 +66,10 @@ A task is complete only with a source commit and, where applicable, a successful
 - The current runtime output is a flat-shaded 3D coastline/land surface, four-class road network, railway ribbons and shallow-water polygons. It has no measured elevation, buildings, bridges as separate meshes, detailed water bodies, foliage, collision-ready building interiors, World Partition cells or navmesh.
 - Rockstar's official printable Leonida map is a useful reference, but it is copyrighted map artwork and is not copied into this repository.
 - UE compilation, runtime visualization, packaged Android staging and device performance remain unverified because Unreal Engine 5.9 is not installed in this environment.
+
+
+## Follow-up source fixes — 2026-12-30
+- Vice City player spawn is now derived at runtime from the Vice City district centre in the imported vector dataset; the duplicated hardcoded world-space spawn constant was removed from GameMode.
+- The retained legacy objective blockout's overlap callback is now marked with UFUNCTION() so Unreal's dynamic delegate reflection can bind it. This is a source-level correction only; the UE compiler is still required to confirm it.
+- Static validation scripts were strengthened to check the district-derived spawn and overlap callback reflection declaration.
+- GitHub Actions confirmed the earlier Leonida dataset/map-wiring run succeeded. A newer validation run for these latest source fixes has not yet been confirmed.
