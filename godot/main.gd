@@ -852,9 +852,9 @@ func _build_coffee_shop_street() -> void:
 func _create_minimap(root: Control) -> void:
 	var panel := PanelContainer.new()
 	panel.name = "ViceCityRadar"
-	panel.position = Vector2(22, -178)
+	panel.position = Vector2(-198, 18)
 	panel.size = Vector2(176, 142)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.035, 0.075, 0.095, 0.88)
 	style.border_color = Color(0.32, 0.73, 0.78, 0.9)
