@@ -49,3 +49,15 @@ Last updated: 2026-12-30
 - This is the only currently evidenced practical route to playing the original game on Android without pretending that the unported community runtime is a native mobile port. If the user has no Xbox Series console/game, this route cannot provide access to GTA VI.
 - Android CI runs `52737522123` and `52737476684` were still in the Godot AAR export job's SDK installation step at the last check. No APK artifact is confirmed. The new launcher commits trigger fresh CI runs; inspect them before offering an APK.
 
+## 2026-12-30 — Play button now targets the only verified original-game route
+
+- Changed the primary **PLAY GTA VI** action to open the official Xbox Remote Play page, instead of launching the local Godot prototype under a misleading generic Play label.
+- Renamed and separated the local content as **3D PROTOTYPE DEMO** and **PROLOGUE BLOCKOUT**, explicitly stating these are independently authored test/prototype content, not original GTA VI or Rockstar's mission.
+- Kept a separate **REMOTE PLAY SETUP** shortcut for reopening the console connection flow.
+- Updated README startup-flow documentation to match the actual button routing.
+- Code commit: `4e157e5c7cd1933f07336a2821c0da2c228ba5cf`.
+- README commit: `f987f70b8a3f0c9f7cebcb682dc11c99f2a91a00`.
+- CI run for the primary button commit: https://github.com/sanosanvalera940-a11y/Git-gta/actions/runs/52738081197 — currently in progress at container initialization; no APK artifact has been confirmed.
+- Microsoft states Remote Play streams games installed on the user's own Xbox console to supported browsers/mobile devices; it requires an Xbox console with Remote Features enabled, a Microsoft account/Xbox profile, and a supported controller/network. This does not create a local Android port. Official guide: https://www.xbox.com/en-GB/consoles/remote-play.
+- Native original GTA VI Android execution remains blocked: this repository does not contain Rockstar's source code, executable, game data, proprietary assets, or an Android-supported Rockstar runtime. No DRM circumvention or extraction of protected game files will be attempted.
+
