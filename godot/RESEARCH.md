@@ -98,4 +98,6 @@ The YouTube watch pages themselves were not playable in the research browser, so
 9. If control returns with a coffee-shop marker, follow it. The dye-pack/arrest event is scripted and cannot be avoided.
 10. Closing scenes explain that Lucia left her child Tommy at the coffee shop; police take Lucia into custody and the child is taken into care. The next story mission is Gone Fishing.
 
-Vehicle branch: VGC mentions that a player who evades police may do so on foot or by finding a vehicle. Other consulted guides focus on the on-foot route. The current Godot blockout does not yet implement drivable vehicle handling; that remains a development task rather than a verified feature.
+Vehicle branch: VGC mentions that a player who evades police may do so on foot or by finding a vehicle. Other consulted guides focus on the on-foot route. The current Godot prototype now includes an optional original low-poly escape car with basic steering, throttle (R2), brake/reverse (L2), and Cross to exit. This is a simplified original mechanic based on the reported optional vehicle branch, not a reproduction of Rockstar's handling.
+
+- The Prologue blockout now includes placeholder NPCs for the cellmate, CO Wilson, counselor, teller, pursuing officer, final officer, and Tommy, plus a simple optional drivable escape car. All remain primitive placeholder models.
