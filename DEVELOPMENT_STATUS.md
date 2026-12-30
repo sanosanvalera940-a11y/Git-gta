@@ -51,3 +51,18 @@ Last updated: 2026-12-30
 
 ## Verification policy
 A task is complete only with a source commit and, where applicable, a successful engine build/test artifact. The new GitHub workflow validates file structure only; it is not an Unreal compile.
+
+
+## Leonida vector world milestone — 2026-12-30
+- Located the public Open GTA 6 Map dataset by fbritoferreira and verified its repository licence: CC BY 4.0 applies to the project's own data; Rockstar artwork/screenshots are explicitly excluded.
+- Imported a derived, attributed vector dataset to `Unreal/VODKAPort/Content/LeonidaData/leonida_vector_map.json`: 762 coastline polygons, 30,285 simplified coastline points, 1,449 highway/main road features, 4,089 simplified road points and 10 community district outlines/centres.
+- Added `AVPLeonidaWorld`, a C++ runtime actor using ProceduralMeshComponent and JSON parsing. It rasterizes the coastline vectors into a collision-enabled land mesh and builds major roads as 3D ribbon geometry; ocean plane and district labels are added.
+- GameMode now spawns the vector-derived Leonida actor instead of the old cube district. The old blockout source is retained but no longer spawned.
+- Added Android staging configuration for the vector JSON and a CC BY 4.0 attribution file.
+- Added `tools/validate_leonida_map.py` and CI invocation to check source data integrity and map wiring.
+
+## Map accuracy and remaining work
+- The imported vectors are community map data, not Rockstar's source world geometry. They are not an FBX/OBJ/GLB 3D map.
+- The current runtime output is a flat-shaded 3D coastline/land surface and major-road network. It has no measured elevation, buildings, bridges as separate meshes, detailed water bodies, foliage, collision-ready building interiors, World Partition cells or navmesh.
+- Rockstar's official printable Leonida map is a useful reference, but it is copyrighted map artwork and is not copied into this repository.
+- UE compilation, runtime visualization, packaged Android staging and device performance remain unverified because Unreal Engine 5.9 is not installed in this environment.
