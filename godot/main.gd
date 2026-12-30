@@ -51,7 +51,9 @@ var objective_text := [
 	"Сбрось захват: нажми □ три раза.",
 	"Уйди от полиции через переулок пешком или сядь в машину кнопкой △ и доберись до выхода.",
 	"Вернись к кофейне. При приближении срабатывает сюжетный арест.",
-	"ПРОЛОГ ЗАВЕРШЁН"
+	"ПРОЛОГ ЗАВЕРШЁН",
+	"Доберись до убежища на машине или пешком. Не дай полиции догнать тебя.",
+	"ГЛАВА 2 ЗАВЕРШЕНА  /  VICE CITY"
 ]
 var stage_title := [
 	"HAMLET CORRECTIONAL  /  КАМЕРА",
@@ -61,7 +63,9 @@ var stage_title := [
 	"PAYDAY LOANS  /  QTE",
 	"VICE CITY  /  ПОГОНЯ В ПЕРЕУЛКЕ",
 	"VICE CITY  /  ВОЗВРАЩЕНИЕ К КОФЕЙНЕ",
-	"МИССИЯ ЗАВЕРШЕНА"
+	"МИССИЯ ЗАВЕРШЕНА",
+	"VICE CITY  /  NEON RUN — ПОГОНЯ ДО УБЕЖИЩА",
+	"NEON RUN  /  ГЛАВА ЗАВЕРШЕНА"
 ]
 
 func _ready() -> void:
@@ -83,7 +87,7 @@ func _process(delta: float) -> void:
 	if cutscene_active:
 		return
 	if Input.is_action_just_pressed("interact"):
-		if stage == 5 or stage == 6:
+		if stage == 5 or stage == 6 or stage == 7:
 			if in_vehicle:
 				_exit_vehicle()
 			else:
@@ -112,7 +116,10 @@ func _process(delta: float) -> void:
 	if stage == 6 and not ending_triggered and _near_goal():
 		ending_triggered = true
 		_finish_prologue()
-	if police_active and is_instance_valid(police) and stage == 5:
+	if stage == 7 and not ending_triggered and _near_goal():
+		ending_triggered = true
+		_finish_second_mission()
+	if police_active and is_instance_valid(police) and (stage == 5 or stage == 7):
 		var to_player: Vector3 = player.global_position - police.global_position
 		to_player.y = 0.0
 		if to_player.length() > 1.2:
@@ -333,7 +340,9 @@ func _play_mission_intro_cutscene() -> void:
 		"PAYDAY LOANS  /  STRUGGLE",
 		"VICE CITY  /  THE GETAWAY",
 		"VICE CITY  /  COFFEE SHOP",
-		"PROLOGUE  /  CONSEQUENCES"
+		"PROLOGUE  /  CONSEQUENCES",
+		"VICE CITY  /  NEON RUN",
+		"NEON RUN  /  SAFEHOUSE"
 	]
 	var lines := [
 		"",
@@ -343,7 +352,9 @@ func _play_mission_intro_cutscene() -> void:
 		"Ситуация выходит из-под контроля. Начинается борьба за свободу.",
 		"Снаружи уже слышны сирены. Люсия должна выбраться из переулка.",
 		"У кофейни всё выглядит спокойно, но это затишье перед развязкой.",
-		"Последствия ограбления настигли Люсию. История продолжается."
+		"Последствия ограбления настигли Люсию. История продолжается.",
+		"Сирены приближаются. Доберись до убежища через ночной город.",
+		"Ты скрылся. Следующая глава истории будет доступна в будущем обновлении."
 	]
 	cutscene_title.text = titles[stage]
 	cutscene_subtitle.text = lines[stage]
@@ -999,6 +1010,22 @@ func _build_stage() -> void:
 			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
 			goal = Vector3(0, 0, -7.2)
 			player.position = Vector3(0, 0.1, 8)
+		7:
+			_build_vicestreet()
+			_add_box("Safehouse_Garage", Vector3(0, 1.8, -30), Vector3(10, 3.6, 2.0), Color(0.16, 0.24, 0.29))
+			_add_box("Safehouse_Door", Vector3(0, 1.4, -28.9), Vector3(3.4, 2.8, 0.12), Color(0.12, 0.18, 0.2))
+			_add_box("Safehouse_Neon", Vector3(0, 3.4, -28.85), Vector3(5.2, 0.22, 0.12), Color(0.95, 0.28, 0.62))
+			_create_escape_car(Vector3(3, 0.1, 4))
+			_add_npc("Roadside_Witness", Vector3(-5, 0, -12), Color(0.72, 0.49, 0.31))
+			goal = Vector3(0, 0, -27)
+			player.position = Vector3(0, 0.1, 8)
+			police = _make_npc("PolicePursuit_Chapter2", Vector3(-5, 0, 10), Color(0.1, 0.25, 0.8))
+			level_root.add_child(police)
+			police_active = true
+		8:
+			_build_coffee_shop_street()
+			goal = Vector3.ZERO
+			player.position = Vector3(0, 0.1, 5)
 		_:
 			goal = Vector3.ZERO
 			player.position = Vector3.ZERO
@@ -1062,7 +1089,7 @@ func _build_location_visuals() -> void:
 			_build_prison_corridor()
 		2, 3, 4:
 			_build_loan_store()
-		5:
+		5, 7:
 			_build_vicestreet()
 		6:
 			_build_coffee_shop_street()
@@ -1338,7 +1365,7 @@ func _near_goal() -> bool:
 	return player.global_position.distance_to(goal) < 2.7
 
 func _cross_action() -> void:
-	if stage == 5 or stage == 6:
+	if stage == 5 or stage == 6 or stage == 7:
 		if in_vehicle:
 			_exit_vehicle()
 		else:
@@ -1347,7 +1374,7 @@ func _cross_action() -> void:
 		_interact()
 
 func _interact() -> void:
-	if stage >= 7:
+	if stage >= 8:
 		return
 	if not _near_goal():
 		_show_hint("Подойди ближе к отмеченной цели.")
@@ -1382,7 +1409,7 @@ func _threat_action() -> void:
 		_show_hint("Действие сейчас недоступно.")
 
 func _collect_action() -> void:
-	if stage == 5:
+	if stage == 5 or stage == 7:
 		if not is_instance_valid(car) or player.global_position.distance_to(car.global_position) > 3.2:
 			_show_hint("Подойди к машине и нажми △, чтобы сесть за руль.")
 			return
@@ -1413,13 +1440,17 @@ func _return_to_counselor() -> void:
 	await _advance_stage("Возвращение к кофейне. Найди отмеченный вход.")
 
 func _finish_prologue() -> void:
-	_show_hint("Пакет с краской раскрывается. Люсию задерживают; в финальной сцене раскрывается судьба ребёнка, оставленного в кофейне.")
-	await _advance_stage("Люсию арестовали у кофейни. Пролог завершён.")
+	_show_hint("Пакет с краской раскрывается. Люсию задерживают; пролог завершён.")
+	await _advance_stage("Пролог завершён. Глава 2: доберись до убежища через ночной город.")
+
+func _finish_second_mission() -> void:
+	_show_hint("Ты добрался до убежища. Полиция потеряла след.")
+	await _advance_stage("NEON RUN завершена. Это оригинальная игровая глава VODKA PORT.")
 
 func _advance_stage(message: String) -> void:
 	_show_hint(message)
 	await get_tree().create_timer(1.0).timeout
-	stage = mini(stage + 1, 7)
+	stage = mini(stage + 1, 8)
 	if stage == 4:
 		qte_count = 0
 	_build_stage()
@@ -1436,7 +1467,7 @@ func _update_hud() -> void:
 	if is_instance_valid(collect_button):
 		if stage == 3:
 			collect_button.text = "△  ЗАБРАТЬ"
-		elif stage == 5:
+		elif stage == 5 or stage == 7:
 			collect_button.text = "△  СЕСТЬ В АВТО"
 		else:
 			collect_button.text = "△  ДЕЙСТВИЕ"
