@@ -41,3 +41,19 @@ See godot/RESEARCH.md for mission identification, cross-checked objective order,
 Open GitHub Actions and download the vodka-port-debug-apk artifact from a successful Android APK workflow run.
 
 The combined build requires Godot 4.8 export templates, Android SDK 35/36, build-tools 36.1.0, NDK 29.0.14206865, CMake 3.22.1, JDK 17 and Gradle 8.9. The local Gradle build also needs the Godot project AAR in app/libs/godot/.
+
+
+## Full port feasibility audit (2026-12-30)
+
+The current archive and Android-port findings are documented in:
+- [Full game analysis](FULL_GAME_ANALYSIS.md)
+- [Extraction report](EXTRACTION_REPORT.md)
+- [Engine analysis](ENGINE_ANALYSIS.md)
+- [Android porting status](ANDROID_PORTING_STATUS.md)
+- [Mobile optimization plan](MOBILE_OPTIMIZATION.md)
+- [Asset compatibility](ASSET_COMPATIBILITY.md)
+- [Build status](BUILD_STATUS.md)
+- [Known issues](KNOWN_ISSUES.md)
+- [Next steps](NEXT_STEPS.md)
+
+Important: the Vodka Continued 1.1.4 Windows ZIP could not be retrieved from this execution environment, so it has not been hashed or extracted. The upstream release package is not evidence of a complete GTA VI game dump. The current Android APK is the Kotlin launcher plus the Godot prototype, not the original Rockstar runtime or assets.
