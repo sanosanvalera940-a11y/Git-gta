@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "VPLeonidaWorld.generated.h"
 
+class FJsonValue;
 class USceneComponent;
 class UProceduralMeshComponent;
 class UStaticMeshComponent;
