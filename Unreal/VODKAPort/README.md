@@ -12,11 +12,11 @@ Open `VODKAPort.uproject` with an installed Unreal Engine 5.9 build. Generate ID
 - Keyboard/gamepad movement and look input mappings.
 - Engine virtual joystick default touch interface enabled as a temporary input baseline.
 - GameMode spawns an original procedural primitive district at runtime.
-- Runtime UMG Story Mode / Free Mode selection screen (source implementation; not yet compiled or device-tested).\n- Mission progression GameInstanceSubsystem with ordered Prologue/Gone Fishing objective data.\n- Objective HUD widget that displays the active objective.
+- Runtime UMG Story Mode / Free Mode selection screen (source implementation; not yet compiled or device-tested).\n- Mission progression GameInstanceSubsystem with ordered Prologue/Gone Fishing objective data.\n- Objective HUD widget that displays the active objective.\n- Runtime overlap checkpoint triggers for the Prologue and Gone Fishing objective IDs.
 - SaveGame data container for mission progress and player transform.
 - Mobile Forward rendering starter profile and Android ARM64 settings.
 
 ## Honest limitations
 This is the initial C++ source scaffold and blockout, not a completed Unreal game. It has not yet been compiled by UnrealBuildTool, opened in the editor, packaged for Android, or tested on a phone. No authored UMG menus, Sequencer scenes, production character/vehicle assets, NPC behavior trees or full open world are present yet.
 
-The default virtual joystick is a temporary baseline; the final layout requires a custom UMG touch controller and device validation. Engine source and binaries are not included.
+The default virtual joystick is a temporary baseline; the final layout requires a custom UMG touch controller and device validation. Objective checkpoints currently form a generic graybox route and are not mission-authentic environments or interaction scenes. Engine source and binaries are not included.
