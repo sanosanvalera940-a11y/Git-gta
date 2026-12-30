@@ -24,3 +24,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate UE project descriptor and source layout
         run: python3 tools/validate_unreal_scaffold.py
+      - name: Validate Leonida vector dataset and runtime map wiring
+        run: python3 tools/validate_leonida_map.py
