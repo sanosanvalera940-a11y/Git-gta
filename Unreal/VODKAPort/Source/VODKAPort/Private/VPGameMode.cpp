@@ -25,9 +25,15 @@ AActor* AVPGameMode::ChoosePlayerStart_Implementation(AController* Player)
     // The starter project intentionally has no binary .umap yet.
     if (GetWorld())
     {
+        FVector StartLocation(259125.0f, -3462.5f, 350.0f);
+        if (AVPLeonidaWorld* Leonida = Cast<AVPLeonidaWorld>(
+            UGameplayStatics::GetActorOfClass(GetWorld(), AVPLeonidaWorld::StaticClass())))
+        {
+            StartLocation = Leonida->GetViceCityStartLocation();
+        }
         return GetWorld()->SpawnActor<APlayerStart>(
             APlayerStart::StaticClass(),
-            FVector(259125.0f, -3462.5f, 350.0f),
+            StartLocation,
             FRotator::ZeroRotator);
     }
     return nullptr;
