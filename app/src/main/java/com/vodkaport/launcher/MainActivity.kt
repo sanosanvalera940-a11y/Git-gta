@@ -322,7 +322,7 @@ private fun AboutPage(onBack: () -> Unit) {
         Spacer(Modifier.height(14.dp))
         Text("VODKA PORT 0.1 — Android-лаунчер для управления совместимыми игровыми сборками. Это независимый проект, не связанный с Rockstar Games и не являющийся портом GTA VI.", color = White, fontSize = 15.sp)
         Spacer(Modifier.height(12.dp))
-        Text("Игровые файлы должны быть получены легально. Оригинальная GTA VI не запускается на Android без официального или технически совместимого порта.", color = White.copy(alpha = .65f), fontSize = 13.sp)
+        Text("Оригинальную GTA VI можно транслировать на Android с собственной Xbox Series X|S через официальный Xbox Remote Play. Нужны консоль с установленной игрой, Microsoft-аккаунт, включённые Remote Features и стабильное соединение. Это поток с консоли, а не локальный Android-порт.", color = White.copy(alpha = .65f), fontSize = 13.sp)
         Spacer(Modifier.height(24.dp))
         OutlinedButton(onClick = onBack) { Text("НАЗАД") }
     }
