@@ -46,6 +46,9 @@ private:
     UPROPERTY()
     TObjectPtr<UMaterialInterface> BaseMaterial;
 
+    // Replaced from the Vice City district centre in the loaded source dataset.
+    FVector ViceCityStartLocation = FVector(0.0f, 0.0f, 350.0f);
+
     bool LoadAndBuildVectorWorld();
     bool BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
     void BuildRoadNetwork(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY);
