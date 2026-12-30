@@ -79,6 +79,14 @@ AVPLeonidaWorld::AVPLeonidaWorld()
     RoadMesh->SetupAttachment(SceneRoot);
     RoadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
+    RailwayMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LeonidaRailways"));
+    RailwayMesh->SetupAttachment(SceneRoot);
+    RailwayMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+    ShallowWaterMesh = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LeonidaShallowWater"));
+    ShallowWaterMesh->SetupAttachment(SceneRoot);
+    ShallowWaterMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
     OceanPlane = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("LeonidaOcean"));
     OceanPlane->SetupAttachment(SceneRoot);
     OceanPlane->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -94,6 +102,8 @@ AVPLeonidaWorld::AVPLeonidaWorld()
         BaseMaterial = MaterialAsset.Object;
         LandMesh->SetMaterial(0, BaseMaterial);
         RoadMesh->SetMaterial(0, BaseMaterial);
+        RailwayMesh->SetMaterial(0, BaseMaterial);
+        ShallowWaterMesh->SetMaterial(0, BaseMaterial);
         OceanPlane->SetMaterial(0, BaseMaterial);
         if (UMaterialInstanceDynamic* OceanMID = UMaterialInstanceDynamic::Create(BaseMaterial, this))
         {
@@ -138,10 +148,14 @@ bool AVPLeonidaWorld::LoadAndBuildVectorWorld()
     const TSharedPtr<FJsonObject>* BoundsObject = nullptr;
     const TArray<TSharedPtr<FJsonValue>>* LandArray = nullptr;
     const TArray<TSharedPtr<FJsonValue>>* RoadsArray = nullptr;
+    const TArray<TSharedPtr<FJsonValue>>* RailsArray = nullptr;
+    const TArray<TSharedPtr<FJsonValue>>* SurfaceArray = nullptr;
     const TArray<TSharedPtr<FJsonValue>>* DistrictArray = nullptr;
     if (!Root->TryGetObjectField(TEXT("bounds"), BoundsObject) || !BoundsObject
         || !Root->TryGetArrayField(TEXT("land"), LandArray)
         || !Root->TryGetArrayField(TEXT("roads"), RoadsArray)
+        || !Root->TryGetArrayField(TEXT("rails"), RailsArray)
+        || !Root->TryGetArrayField(TEXT("surface"), SurfaceArray)
         || !Root->TryGetArrayField(TEXT("districts"), DistrictArray))
     {
         return false;
@@ -154,10 +168,12 @@ bool AVPLeonidaWorld::LoadAndBuildVectorWorld()
 
     const bool bLandBuilt = BuildLand(*LandArray, MinX, MinY, MaxX, MaxY);
     BuildMajorRoads(*RoadsArray, MinX, MinY, MaxX, MaxY);
+    BuildRailways(*RailsArray, MinX, MinY, MaxX, MaxY);
+    BuildShallowWater(*SurfaceArray, MinX, MinY, MaxX, MaxY);
     AddDistrictLabels(*DistrictArray, MinX, MinY, MaxX, MaxY);
 
-    UE_LOG(LogTemp, Log, TEXT("VODKA PORT: loaded Leonida vectors (%d land polygons, %d major roads, %d districts)."),
-        LandArray->Num(), RoadsArray->Num(), DistrictArray->Num());
+    UE_LOG(LogTemp, Log, TEXT("VODKA PORT: loaded Leonida vectors (%d land polygons, %d roads, %d railways, %d shallow-water polygons, %d districts)."),
+        LandArray->Num(), RoadsArray->Num(), RailsArray->Num(), SurfaceArray->Num(), DistrictArray->Num());
     return bLandBuilt;
 }
 
@@ -270,7 +286,7 @@ void AVPLeonidaWorld::BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Road
         const FString Kind = RoadObject->GetStringField(TEXT("k"));
         const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
         if (!RoadObject->TryGetArrayField(TEXT("p"), Points) || !Points || Points->Num() < 2) continue;
-        const float HalfWidth = (Kind == TEXT("highway") ? 0.36f : 0.20f) * MapUnitsToCentimeters;
+        const float HalfWidth = (Kind == TEXT("highway") ? 0.36f : Kind == TEXT("main") ? 0.22f : Kind == TEXT("minor") ? 0.16f : 0.12f) * MapUnitsToCentimeters;
 
         for (int32 I = 0; I + 1 < Points->Num(); ++I)
         {
@@ -300,6 +316,133 @@ void AVPLeonidaWorld::BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Road
         {
             MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.11f, 0.11f, 0.12f, 1.0f));
             RoadMesh->SetMaterial(0, MID);
+        }
+    }
+}
+
+
+void AVPLeonidaWorld::BuildRailways(const TArray<TSharedPtr<FJsonValue>>& Rails, float MinX, float MinY, float MaxX, float MaxY)
+{
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+    TArray<FProcMeshTangent> Tangents;
+
+    for (const TSharedPtr<FJsonValue>& RailValue : Rails)
+    {
+        if (!RailValue.IsValid() || RailValue->Type != EJson::Object) continue;
+        const TArray<TSharedPtr<FJsonValue>>* Points = nullptr;
+        if (!RailValue->AsObject()->TryGetArrayField(TEXT("p"), Points) || !Points || Points->Num() < 2) continue;
+
+        for (int32 I = 0; I + 1 < Points->Num(); ++I)
+        {
+            const TArray<TSharedPtr<FJsonValue>>& A = (*Points)[I]->AsArray();
+            const TArray<TSharedPtr<FJsonValue>>& B = (*Points)[I + 1]->AsArray();
+            if (A.Num() < 2 || B.Num() < 2) continue;
+            const FVector P0 = MapToWorld(A[0]->AsNumber(), A[1]->AsNumber(), MinX, MinY, MaxX, MaxY, 18.0f);
+            const FVector P1 = MapToWorld(B[0]->AsNumber(), B[1]->AsNumber(), MinX, MinY, MaxX, MaxY, 18.0f);
+            const FVector2D Direction = FVector2D(P1.X - P0.X, P1.Y - P0.Y).GetSafeNormal();
+            if (Direction.IsNearlyZero()) continue;
+            const FVector2D Side(-Direction.Y, Direction.X);
+            const FVector Offset(Side.X * 95.0f, Side.Y * 95.0f, 0.0f);
+            const int32 Base = Vertices.Num();
+            Vertices.Add(P0 - Offset); Vertices.Add(P0 + Offset); Vertices.Add(P1 - Offset); Vertices.Add(P1 + Offset);
+            for (int32 N = 0; N < 4; ++N) { Normals.Add(FVector::UpVector); Colors.Add(FLinearColor(0.24f,0.23f,0.21f,1)); }
+            UVs.Add(FVector2D(0,0)); UVs.Add(FVector2D(1,0)); UVs.Add(FVector2D(0,1)); UVs.Add(FVector2D(1,1));
+            Triangles.Add(Base); Triangles.Add(Base + 2); Triangles.Add(Base + 1);
+            Triangles.Add(Base + 1); Triangles.Add(Base + 2); Triangles.Add(Base + 3);
+        }
+    }
+
+    if (Triangles.Num() > 0)
+    {
+        RailwayMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, Tangents, false);
+        if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMaterial, this))
+        {
+            MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.28f, 0.26f, 0.23f, 1.0f));
+            RailwayMesh->SetMaterial(0, MID);
+        }
+    }
+}
+
+void AVPLeonidaWorld::BuildShallowWater(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY)
+{
+    const int32 Width = FMath::CeilToInt((MaxX - MinX) / LandGridStep);
+    const int32 Height = FMath::CeilToInt((MaxY - MinY) / LandGridStep);
+    if (Width <= 0 || Height <= 0 || Width * Height > 250000) return;
+
+    TArray<uint8> WaterMask;
+    WaterMask.Init(0, Width * Height);
+
+    for (const TSharedPtr<FJsonValue>& PolygonValue : Polygons)
+    {
+        if (!PolygonValue.IsValid() || PolygonValue->Type != EJson::Array) continue;
+        const TArray<TSharedPtr<FJsonValue>>& RingValues = PolygonValue->AsArray();
+        if (RingValues.Num() == 0) continue;
+        TArray<TArray<FVector2D>> Rings;
+        Rings.SetNum(RingValues.Num());
+        bool bValidOuter = false;
+        for (int32 RingIndex = 0; RingIndex < RingValues.Num(); ++RingIndex)
+        {
+            if (!RingValues[RingIndex].IsValid() || RingValues[RingIndex]->Type != EJson::Array) continue;
+            bValidOuter |= (RingIndex == 0) && ReadRing(RingValues[RingIndex]->AsArray(), Rings[RingIndex]);
+            if (RingIndex > 0) ReadRing(RingValues[RingIndex]->AsArray(), Rings[RingIndex]);
+        }
+        if (!bValidOuter) continue;
+
+        for (int32 Row = 0; Row < Height; ++Row)
+        {
+            const float SampleY = MinY + (Row + 0.5f) * LandGridStep;
+            TArray<float> Crossings;
+            ScanlineIntersections(Rings[0], SampleY, Crossings);
+            ApplyIntervals(WaterMask, Width, Height, Row, MinX, LandGridStep, Crossings, true);
+            for (int32 HoleIndex = 1; HoleIndex < Rings.Num(); ++HoleIndex)
+            {
+                if (Rings[HoleIndex].Num() < 3) continue;
+                ScanlineIntersections(Rings[HoleIndex], SampleY, Crossings);
+                ApplyIntervals(WaterMask, Width, Height, Row, MinX, LandGridStep, Crossings, false);
+            }
+        }
+    }
+
+    TArray<FVector> Vertices;
+    TArray<int32> Triangles;
+    TArray<FVector> Normals;
+    TArray<FVector2D> UVs;
+    TArray<FLinearColor> Colors;
+    TArray<FProcMeshTangent> Tangents;
+    for (int32 Row = 0; Row <= Height; ++Row)
+    {
+        for (int32 Col = 0; Col <= Width; ++Col)
+        {
+            Vertices.Add(MapToWorld(MinX + Col * LandGridStep, MinY + Row * LandGridStep, MinX, MinY, MaxX, MaxY, -18.0f));
+            Normals.Add(FVector::UpVector);
+            UVs.Add(FVector2D(static_cast<float>(Col) / Width, static_cast<float>(Row) / Height));
+            Colors.Add(FLinearColor(0.05f, 0.30f, 0.38f, 1.0f));
+        }
+    }
+    for (int32 Row = 0; Row < Height; ++Row)
+    {
+        for (int32 Col = 0; Col < Width; ++Col)
+        {
+            if (!WaterMask[Row * Width + Col]) continue;
+            const int32 A = Row * (Width + 1) + Col;
+            const int32 B = A + 1;
+            const int32 C = A + Width + 1;
+            const int32 D = C + 1;
+            Triangles.Add(A); Triangles.Add(C); Triangles.Add(B);
+            Triangles.Add(B); Triangles.Add(C); Triangles.Add(D);
+        }
+    }
+    if (Triangles.Num() > 0)
+    {
+        ShallowWaterMesh->CreateMeshSection_LinearColor(0, Vertices, Triangles, Normals, UVs, Colors, Tangents, false);
+        if (UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseMaterial, this))
+        {
+            MID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.04f, 0.30f, 0.39f, 1.0f));
+            ShallowWaterMesh->SetMaterial(0, MID);
         }
     }
 }
