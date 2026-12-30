@@ -12,4 +12,5 @@ class VODKAPORT_API AVPGameMode : public AGameModeBase
 public:
     AVPGameMode();
     virtual void BeginPlay() override;
+    virtual void PostLogin(APlayerController* NewPlayer) override;
 };
