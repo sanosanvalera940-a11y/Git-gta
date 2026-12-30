@@ -1,4 +1,6 @@
 #include "VPMissionSubsystem.h"
+#include "VPSaveSubsystem.h"
+#include "Engine/GameInstance.h"
 
 void UVPMissionSubsystem::SelectMode(EVPGameMode NewMode)
 {
@@ -61,7 +63,22 @@ bool UVPMissionSubsystem::CompleteObjective(FName ObjectiveId)
 
     ActiveStep.bCompleted = true;
     ++ActiveObjectiveIndex;
+
+    if (ActiveObjectiveIndex >= CurrentObjectives.Num())
+    {
+        CompletedMissions.AddUnique(CurrentMission);
+    }
+
     BroadcastActiveObjective();
+
+    // Autosave after every completed objective so Continue resumes from the last checkpoint.
+    if (UGameInstance* GI = GetGameInstance())
+    {
+        if (UVPSaveSubsystem* Save = GI->GetSubsystem<UVPSaveSubsystem>())
+        {
+            Save->SaveCurrentGame();
+        }
+    }
     return true;
 }
 
