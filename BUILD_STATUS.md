@@ -30,3 +30,7 @@ Epic UE 5.9 release notes list Android SDK 36 recommended, minimum compile SDK 3
 4. Configure Android SDK/NDK with Turnkey.
 5. Package ARM64 Development APK.
 6. Install and test on a real Android device.
+
+- Leonida vector dataset imported: 762 coastline polygons, 1,449 highway/main roads, 10 district labels; source data and attribution are under Unreal/VODKAPort/Content/LeonidaData.
+- Runtime ProceduralMeshComponent generator added and wired into GameMode. Source validation now checks vector data and map wiring; this is NOT an Unreal compile or rendered-world test.
+- Android non-UFS staging path for Content/LeonidaData configured in DefaultEngine.ini; packaging behaviour NOT VERIFIED.
