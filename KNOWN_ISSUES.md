@@ -11,7 +11,8 @@ Updated: 2026-12-30
 7. Prologue/Gone Fishing objective sequences, HUD and generic overlap checkpoint triggers are implemented as source. The route is a graybox test circuit, not a faithful mission environment; dialogue, contextual interaction, combat, stealth and cutscenes remain incomplete.
 8. Custom touch control UI is not implemented; engine virtual joystick is only a temporary baseline.
 9. Intro and Lucia Prologue cinematics are now wired as timed camera/subtitle sequences with primitive placeholder characters; no authentic character model, facial animation, voice or physical-device test exists.
-10. Autosave and Continue are wired in source but remain untested in a compiled UE runtime; the save slot is created only after the first objective checkpoint.
+10. Autosave, Continue and explicit objective interaction are wired in source but remain untested in a compiled UE runtime; the save slot is created only after the first objective checkpoint.
+11. The current mobile movement still relies on Unreal's built-in virtual joystick; only the interaction action has a custom square touch button.
 11. Vehicle physics, NPC AI, police behavior, animation blueprints, Sequencer scenes, streaming world and full campaign systems are incomplete.
 11. The existing Godot prototype remains placeholder-quality and has not been replaced by a tested UE build.
 12. Full YouTube walkthrough playback was not available; research uses metadata and written guide cross-checks, with limitations recorded in Research/GTA_VI/video_review_log.md.
