@@ -25,7 +25,8 @@ Last updated: 2026-12-30
 - GameInstance mission subsystem with ordered Prologue and Gone Fishing objective data.
 - Objective HUD widget that displays the current objective.
 - Runtime overlap triggers for both objective routes; entering the currently active checkpoint advances the mission state and updates the HUD.
-- SaveGame data container for mission ID, completed missions and player transform.
+- SaveGame data container plus GameInstance save/load subsystem for mission ID, completed missions, objective index and player transform.
+- Character movement actions for sprint, crouch, jump and aim-camera zoom.
 - Android ARM64 settings and Mobile Forward baseline configuration.
 - Source-layout validation workflow and Python checker.
 
