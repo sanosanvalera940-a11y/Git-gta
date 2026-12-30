@@ -30,4 +30,11 @@ private:
     void MoveRight(float Value);
     void TurnCamera(float Value);
     void LookCamera(float Value);
+    void StartSprint();
+    void StopSprint();
+    void StartAim();
+    void StopAim();
+    float WalkSpeed = 420.0f;
+    float SprintSpeed = 650.0f;
+    float DefaultCameraArmLength = 360.0f;
 };
