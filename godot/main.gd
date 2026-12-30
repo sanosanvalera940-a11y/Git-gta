@@ -1,0 +1,459 @@
+extends Node3D
+
+const VirtualStick = preload("res://virtual_stick.gd")
+const WALK_SPEED := 4.0
+const RUN_SPEED := 6.8
+const GRAVITY := 22.0
+
+var stage := 0
+var qte_count := 0
+var player: CharacterBody3D
+var camera_pivot: Node3D
+var camera: Camera3D
+var level_root: Node3D
+var goal: Vector3
+var move_touch := Vector2.ZERO
+var look_touch_id := -1
+var last_look := Vector2.ZERO
+var look_delta := Vector2.ZERO
+var aiming := false
+var running := false
+var mission_label: Label
+var hint_label: Label
+var stick: Control
+var police: Node3D
+var police_active := false
+var walk_phase := 0.0
+var objective_text := [
+	"Поговори хотя бы с одной сокамерницей.",
+	"Следуй за CO Wilson к кабинету консультанта.",
+	"Наведи L2 на кассира и нажми □, чтобы потребовать деньги.",
+	"Забери деньги со стойки кнопкой △.",
+	"Сбрось захват: нажми □ три раза.",
+	"Уйди от полиции и вернись к кофейне. Арест — сюжетный финал.",
+	"ПРОЛОГ ЗАВЕРШЁН"
+]
+var stage_title := [
+	"HAMLET CORRECTIONAL  /  КАМЕРА",
+	"HAMLET CORRECTIONAL  /  КОРИДОР",
+	"PAYDAY LOANS  /  ОГРАБЛЕНИЕ",
+	"PAYDAY LOANS  /  ЗАБРАТЬ ДЕНЬГИ",
+	"PAYDAY LOANS  /  QTE",
+	"VICE CITY  /  ВОЗВРАЩЕНИЕ К КОФЕЙНЕ",
+	"МИССИЯ ЗАВЕРШЕНА"
+]
+
+func _ready() -> void:
+	_setup_input_map()
+	_create_player()
+	_create_hud()
+	_build_stage()
+	_update_hud()
+
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if move_touch.length() > 0.08:
+		input_vector = move_touch
+	var speed := RUN_SPEED if running or Input.is_action_pressed("sprint") else WALK_SPEED
+	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	direction = direction.rotated(Vector3.UP, camera_pivot.rotation.y)
+	if direction.length() > 0.05:
+		direction = direction.normalized()
+		player.velocity.x = direction.x * speed
+		player.velocity.z = direction.z * speed
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), delta * 9.0)
+		walk_phase += delta * (12.0 if speed == RUN_SPEED else 8.0)
+		var body_mesh := player.get_node_or_null("Body") as MeshInstance3D
+		if body_mesh:
+			body_mesh.position.y = 0.92 + abs(sin(walk_phase)) * 0.055
+	else:
+		player.velocity.x = move_toward(player.velocity.x, 0.0, WALK_SPEED * 7.0 * delta)
+		player.velocity.z = move_toward(player.velocity.z, 0.0, WALK_SPEED * 7.0 * delta)
+		var body_mesh := player.get_node_or_null("Body") as MeshInstance3D
+		if body_mesh:
+			body_mesh.position.y = move_toward(body_mesh.position.y, 0.92, delta * 2.0)
+	if not player.is_on_floor():
+		player.velocity.y -= GRAVITY * delta
+	else:
+		player.velocity.y = 0.0
+	player.move_and_slide()
+
+	var look_axis := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	camera_pivot.rotation.y -= look_axis.x * delta * 2.4
+	camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_axis.y * delta * 1.8, -0.75, 0.18)
+	if look_delta.length() > 0.0:
+		camera_pivot.rotation.y -= look_delta.x * 0.006
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - look_delta.y * 0.006, -0.75, 0.18)
+		look_delta = Vector2.ZERO
+
+	if police_active and is_instance_valid(police) and stage == 5:
+		var to_player: Vector3 = player.global_position - police.global_position
+		to_player.y = 0.0
+		if to_player.length() > 1.2:
+			police.global_position += to_player.normalized() * delta * 2.25
+			police.look_at(Vector3(player.global_position.x, police.global_position.y, player.global_position.z), Vector3.UP)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and look_touch_id == -1 and event.position.x > get_viewport().get_visible_rect().size.x * 0.48:
+			look_touch_id = event.index
+			last_look = event.position
+		elif not event.pressed and event.index == look_touch_id:
+			look_touch_id = -1
+	elif event is InputEventScreenDrag and event.index == look_touch_id:
+		look_delta += event.position - last_look
+		last_look = event.position
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look_delta += event.relative
+
+func _setup_input_map() -> void:
+	_add_key_action("move_forward", KEY_W)
+	_add_key_action("move_back", KEY_S)
+	_add_key_action("move_left", KEY_A)
+	_add_key_action("move_right", KEY_D)
+	_add_key_action("sprint", KEY_SHIFT)
+	_add_key_action("interact", KEY_E)
+	_add_key_action("threaten", KEY_F)
+	_add_key_action("collect", KEY_Q)
+	_add_key_action("jump", KEY_SPACE)
+	_add_key_action("aim", KEY_CTRL)
+	_add_key_action("look_left", KEY_LEFT)
+	_add_key_action("look_right", KEY_RIGHT)
+	_add_key_action("look_up", KEY_UP)
+	_add_key_action("look_down", KEY_DOWN)
+	_add_pad_button("interact", JOY_BUTTON_A)
+	_add_pad_button("jump", JOY_BUTTON_B)
+	_add_pad_button("threaten", JOY_BUTTON_X)
+	_add_pad_button("collect", JOY_BUTTON_Y)
+	_add_pad_button("sprint", JOY_BUTTON_LEFT_STICK)
+	_add_pad_motion("move_left", JOY_AXIS_LEFT_X, -1.0)
+	_add_pad_motion("move_right", JOY_AXIS_LEFT_X, 1.0)
+	_add_pad_motion("move_forward", JOY_AXIS_LEFT_Y, -1.0)
+	_add_pad_motion("move_back", JOY_AXIS_LEFT_Y, 1.0)
+	_add_pad_motion("look_left", JOY_AXIS_RIGHT_X, -1.0)
+	_add_pad_motion("look_right", JOY_AXIS_RIGHT_X, 1.0)
+	_add_pad_motion("look_up", JOY_AXIS_RIGHT_Y, -1.0)
+	_add_pad_motion("look_down", JOY_AXIS_RIGHT_Y, 1.0)
+	_add_pad_motion("aim", JOY_AXIS_TRIGGER_LEFT, 1.0)
+
+func _add_key_action(action: String, key: Key) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventKey.new()
+	event.keycode = key
+	InputMap.action_add_event(action, event)
+
+func _add_pad_button(action: String, button: JoyButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	InputMap.action_add_event(action, event)
+
+func _add_pad_motion(action: String, axis: JoyAxis, value: float) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	InputMap.action_add_event(action, event)
+
+func _create_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "Lucia_Player"
+	add_child(player)
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.34
+	capsule.height = 1.82
+	collision.shape = capsule
+	collision.position.y = 0.91
+	player.add_child(collision)
+	var body := MeshInstance3D.new()
+	body.name = "Body"
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = 0.34
+	body_mesh.height = 1.82
+	body.mesh = body_mesh
+	body.position.y = 0.92
+	body.material_override = _material(Color(0.72, 0.34, 0.43))
+	player.add_child(body)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.22
+	head_mesh.height = 0.44
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.92, 0)
+	head.material_override = _material(Color(0.78, 0.58, 0.45))
+	player.add_child(head)
+	camera_pivot = Node3D.new()
+	camera_pivot.position.y = 1.45
+	player.add_child(camera_pivot)
+	camera = Camera3D.new()
+	camera.position = Vector3(0, 2.25, 5.2)
+	camera.rotation.x = -0.28
+	camera.current = true
+	camera_pivot.add_child(camera)
+
+func _create_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+
+	mission_label = Label.new()
+	mission_label.position = Vector2(26, 18)
+	mission_label.add_theme_font_size_override("font_size", 22)
+	mission_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.66))
+	root.add_child(mission_label)
+
+	hint_label = Label.new()
+	hint_label.position = Vector2(28, 54)
+	hint_label.size = Vector2(600, 60)
+	hint_label.add_theme_font_size_override("font_size", 17)
+	hint_label.add_theme_color_override("font_color", Color(0.94, 0.96, 1.0))
+	root.add_child(hint_label)
+
+	stick = Control.new()
+	stick.set_script(VirtualStick)
+	stick.position = Vector2(28, -190)
+	stick.size = Vector2(170, 170)
+	stick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+	stick.vector_changed.connect(func(value: Vector2): move_touch = Vector2(value.x, value.y))
+	root.add_child(stick)
+
+	var buttons := VBoxContainer.new()
+	buttons.position = Vector2(-226, -312)
+	buttons.size = Vector2(210, 300)
+	buttons.add_theme_constant_override("separation", 8)
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	root.add_child(buttons)
+
+	_add_button(buttons, "L2  ПРИЦЕЛ", func(): aiming = true, func(): aiming = false)
+	_add_button(buttons, "□  УГРОЖАТЬ / QTE", _threat_action)
+	_add_button(buttons, "△  ЗАБРАТЬ", _collect_action)
+	_add_button(buttons, "×  ВЗАИМОДЕЙСТВИЕ", _interact)
+	_add_button(buttons, "○  ПРЫЖОК", _jump)
+	_add_button(buttons, "БЕГ  (УДЕРЖИВАТЬ)", func(): running = true, func(): running = false)
+
+	var back := Button.new()
+	back.text = "МЕНЮ"
+	back.position = Vector2(-110, 18)
+	back.size = Vector2(90, 42)
+	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	back.pressed.connect(func(): get_tree().change_scene_to_file("res://Main.tscn"))
+	root.add_child(back)
+
+func _add_button(parent: VBoxContainer, title: String, pressed: Callable, released: Callable = Callable()) -> void:
+	var button := Button.new()
+	button.text = title
+	button.custom_minimum_size = Vector2(198, 40)
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
+	button.add_theme_stylebox_override("normal", _button_style(Color(0.08, 0.12, 0.2, 0.88)))
+	button.add_theme_stylebox_override("hover", _button_style(Color(0.18, 0.31, 0.43, 0.95)))
+	button.button_down.connect(pressed)
+	if released.is_valid():
+		button.button_up.connect(released)
+	else:
+		button.button_up.connect(func(): pass)
+	parent.add_child(button)
+
+func _button_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_left = 12
+	style.corner_radius_bottom_right = 12
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_top = 1
+	style.border_width_bottom = 1
+	style.border_color = Color(0.42, 0.82, 0.95, 0.8)
+	return style
+
+func _build_stage() -> void:
+	if is_instance_valid(level_root):
+		level_root.queue_free()
+	level_root = Node3D.new()
+	level_root.name = "Level_" + str(stage)
+	add_child(level_root)
+	police_active = false
+	police = null
+	_add_box("Ground", Vector3(0, -0.35, 0), Vector3(28, 0.7, 28), Color(0.16, 0.19, 0.23))
+	_add_box("NorthWall", Vector3(0, 2, -14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
+	_add_box("SouthWall", Vector3(0, 2, 14), Vector3(28, 4, 0.5), Color(0.25, 0.29, 0.35))
+	_add_box("WestWall", Vector3(-14, 2, 0), Vector3(0.5, 4, 28), Color(0.25, 0.29, 0.35))
+	_add_box("EastWall", Vector3(14, 2, 0), Vector3(0.5, 4, 28), Color(0.25, 0.29, 0.35))
+
+	match stage:
+		0:
+			_add_box("Bunk", Vector3(-4, 0.55, -3), Vector3(3.2, 1.1, 1.2), Color(0.34, 0.39, 0.44))
+			_add_box("Bunk2", Vector3(4, 0.55, 3), Vector3(3.2, 1.1, 1.2), Color(0.34, 0.39, 0.44))
+			_add_box("Bars", Vector3(0, 1.6, -6.5), Vector3(8, 3.2, 0.18), Color(0.55, 0.62, 0.67))
+			_add_npc("Cellmate", Vector3(4, 0, -2), Color(0.58, 0.42, 0.62))
+			goal = Vector3(4, 0, -2)
+			player.position = Vector3(-4, 0.1, 5)
+		1:
+			_add_box("HallPartitionA", Vector3(-8, 1.3, 0), Vector3(0.4, 2.6, 24), Color(0.34, 0.4, 0.46))
+			_add_box("HallPartitionB", Vector3(8, 1.3, 0), Vector3(0.4, 2.6, 24), Color(0.34, 0.4, 0.46))
+			_add_box("OfficeDoor", Vector3(0, 1.3, -11), Vector3(4, 2.6, 0.25), Color(0.45, 0.33, 0.28))
+			_add_npc("CO_Wilson", Vector3(0, 0, -7), Color(0.2, 0.35, 0.62))
+			goal = Vector3(0, 0, -10)
+			player.position = Vector3(0, 0.1, 7)
+		2, 3, 4:
+			_add_box("StoreCounter", Vector3(0, 0.65, -5), Vector3(10, 1.3, 1.1), Color(0.45, 0.3, 0.22))
+			_add_box("CashierWall", Vector3(0, 2, -8), Vector3(12, 4, 0.3), Color(0.45, 0.38, 0.34))
+			_add_box("DisplayShelf", Vector3(-8, 1, -2), Vector3(1, 2, 8), Color(0.3, 0.34, 0.39))
+			_add_npc("Teller", Vector3(0, 0, -7), Color(0.28, 0.52, 0.48))
+			goal = Vector3(0, 0, -3)
+			player.position = Vector3(0, 0.1, 7)
+		5:
+			_add_box("Cafe", Vector3(0, 1.7, -11), Vector3(9, 3.4, 4), Color(0.56, 0.31, 0.28))
+			_add_box("CafeAwning", Vector3(0, 3.1, -8.7), Vector3(10, 0.4, 1), Color(0.9, 0.55, 0.25))
+			_add_box("CarA", Vector3(-7, 0.65, -2), Vector3(3.6, 1.3, 2), Color(0.13, 0.28, 0.42))
+			_add_box("CarB", Vector3(7, 0.65, 5), Vector3(3.6, 1.3, 2), Color(0.45, 0.18, 0.23))
+			_add_npc("PoliceOfficer", Vector3(-5, 0, 7), Color(0.13, 0.24, 0.58))
+			goal = Vector3(0, 0, -10)
+			player.position = Vector3(0, 0.1, 8)
+			police = _make_npc("PolicePursuit", Vector3(-5, 0, 7), Color(0.1, 0.25, 0.8))
+			police_active = true
+		_:
+			goal = Vector3.ZERO
+			player.position = Vector3.ZERO
+
+	var marker := MeshInstance3D.new()
+	var marker_mesh := CylinderMesh.new()
+	marker_mesh.top_radius = 0.75
+	marker_mesh.bottom_radius = 0.75
+	marker_mesh.height = 0.08
+	marker.mesh = marker_mesh
+	marker.position = goal + Vector3(0, 0.06, 0)
+	marker.material_override = _material(Color(1.0, 0.74, 0.22, 0.78))
+	level_root.add_child(marker)
+	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+
+func _add_box(label: String, position: Vector3, dimensions: Vector3, color: Color) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = position
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh.mesh = box
+	mesh.material_override = _material(color)
+	body.add_child(mesh)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	body.add_child(collision)
+	level_root.add_child(body)
+
+func _add_npc(label: String, position: Vector3, color: Color) -> Node3D:
+	var npc := _make_npc(label, position, color)
+	level_root.add_child(npc)
+	return npc
+
+func _make_npc(label: String, position: Vector3, color: Color) -> Node3D:
+	var npc := Node3D.new()
+	npc.name = label
+	npc.position = position
+	var body := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.34
+	capsule.height = 1.8
+	body.mesh = capsule
+	body.position.y = 0.9
+	body.material_override = _material(color)
+	npc.add_child(body)
+	var head := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.21
+	sphere.height = 0.42
+	head.mesh = sphere
+	head.position.y = 1.86
+	head.material_override = _material(Color(0.76, 0.57, 0.44))
+	npc.add_child(head)
+	return npc
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.82
+	return material
+
+func _near_goal() -> bool:
+	return player.global_position.distance_to(goal) < 2.7
+
+func _interact() -> void:
+	if stage >= 6:
+		return
+	if not _near_goal():
+		_show_hint("Подойди ближе к отмеченной цели.")
+		return
+	if stage == 0:
+		await _advance_stage("Люсия поговорила с сокамерницей. Приходит CO Wilson.")
+	elif stage == 1:
+		await _advance_stage("Кабинет консультанта. Воспоминание переносит Люсию к ограблению.")
+	elif stage == 5:
+		await _advance_stage("Люсию задерживают у кофейни. Пролог завершён.")
+	else:
+		_show_hint("Сейчас используй контекстную кнопку на экране.")
+
+func _threat_action() -> void:
+	if stage == 2:
+		if not aiming and not Input.is_action_pressed("aim"):
+			_show_hint("Удерживай L2 / ПРИЦЕЛ, затем нажми □.")
+			return
+		if not _near_goal():
+			_show_hint("Подойди к стойке кассы.")
+			return
+		await _advance_stage("Кассир отдаёт деньги. Забери их кнопкой △.")
+	elif stage == 4:
+		qte_count += 1
+		if qte_count >= 3:
+			await _advance_stage("Люсия вырывается и убегает от полиции.")
+		else:
+			_show_hint("Освободись от захвата: " + str(3 - qte_count) + " нажатия.")
+	else:
+		_show_hint("Действие сейчас недоступно.")
+
+func _collect_action() -> void:
+	if stage != 3:
+		_show_hint("Сейчас нечего подбирать.")
+		return
+	if not _near_goal():
+		_show_hint("Подойди к стойке и забери деньги.")
+		return
+	await _advance_stage("Деньги собраны. Начинается борьба с посетителем.")
+
+func _jump() -> void:
+	if player.is_on_floor():
+		player.velocity.y = 6.0
+
+func _advance_stage(message: String) -> void:
+	_show_hint(message)
+	await get_tree().create_timer(1.25).timeout
+	stage = mini(stage + 1, 6)
+	if stage == 4:
+		qte_count = 0
+	_build_stage()
+	_update_hud()
+
+func _show_hint(message: String) -> void:
+	hint_label.text = message
+
+func _update_hud() -> void:
+	mission_label.text = stage_title[stage]
+	hint_label.text = objective_text[stage]
