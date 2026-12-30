@@ -1,0 +1,26 @@
+name: Unreal source scaffold check
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "Unreal/**"
+      - "tools/validate_unreal_scaffold.py"
+      - ".github/workflows/unreal-source-check.yml"
+  pull_request:
+    paths:
+      - "Unreal/**"
+      - "tools/validate_unreal_scaffold.py"
+      - ".github/workflows/unreal-source-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate UE project descriptor and source layout
+        run: python3 tools/validate_unreal_scaffold.py
