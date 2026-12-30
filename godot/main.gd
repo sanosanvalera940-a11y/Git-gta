@@ -36,6 +36,7 @@ var cutscene_active := false
 var cutscene_layer: CanvasLayer
 var cutscene_subtitle: Label
 var cutscene_title: Label
+var cutscene_lucia: Node3D
 var objective_text := [
 	"Поговори хотя бы с одной сокамерницей.",
 	"Следуй за CO Wilson к кабинету консультанта.",
@@ -135,7 +136,8 @@ func _play_prologue_cutscene() -> void:
 	camera.fov = 52.0
 	camera.current = true
 
-	var lucia := _create_cutscene_lucia(Vector3(0.0, 0.0, -1.8))
+	cutscene_lucia = _create_cutscene_lucia(Vector3(0.0, 0.0, -1.8))
+	var lucia := cutscene_lucia
 	level_root.add_child(lucia)
 	var guard := _make_npc("CO_Wilson_Cutscene", Vector3(-3.2, 0.0, -4.8), Color(0.16, 0.23, 0.34))
 	level_root.add_child(guard)
