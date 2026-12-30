@@ -45,6 +45,8 @@ required = [
     "Source/VODKAPort/Private/VPPlayerController.cpp",
     "Source/VODKAPort/Public/VPMainMenuWidget.h",
     "Source/VODKAPort/Private/VPMainMenuWidget.cpp",
+    "Source/VODKAPort/Public/VPObjectiveHUDWidget.h",
+    "Source/VODKAPort/Private/VPObjectiveHUDWidget.cpp",
     "Source/VODKAPort/Public/VPMainMenuWidget.h",
     "Source/VODKAPort/Private/VPMainMenuWidget.cpp",
 ]
