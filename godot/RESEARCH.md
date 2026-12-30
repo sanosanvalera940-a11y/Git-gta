@@ -101,3 +101,15 @@ The YouTube watch pages themselves were not playable in the research browser, so
 Vehicle branch: VGC mentions that a player who evades police may do so on foot or by finding a vehicle. Other consulted guides focus on the on-foot route. The current Godot prototype now includes an optional original low-poly escape car with basic steering, throttle (R2), brake/reverse (L2), and Cross to exit. This is a simplified original mechanic based on the reported optional vehicle branch, not a reproduction of Rockstar's handling.
 
 - The Prologue blockout now includes placeholder NPCs for the cellmate, CO Wilson, counselor, teller, pursuing officer, final officer, and Tommy, plus a simple optional drivable escape car. All remain primitive placeholder models.
+
+## Visual rebuild — 2026-12-30
+
+The initial blockout's flat unlit materials caused the level to render extremely dark and visually empty. This was an implementation defect, not an intentional art direction. The scene now has a procedural sky, ambient fill, a warm directional sun, distance fog, and localized lights. The Prologue locations have been rebuilt as separate visual sets:
+- Hamlet cell: concrete enclosure, barred window, two bunks, mattress surfaces, table, cell door, warm overhead light.
+- Prison escort corridor/counselor area: barred cell doors, fluorescent ceiling panels, corridor walls, counselor door and desk.
+- Payday Loan interior: cashier window, counter, cash-service signage, wall posters, waiting bench and ceiling lights.
+- Vice City chase block: asphalt roadway, sidewalks, lane markings, pastel building facades, illuminated windows, palm silhouettes, dumpster, fire escape and area lighting.
+- Coffee shop return: street frontage, glazed windows, door, awning, sign and outdoor café furniture.
+A live compact radar/minimap HUD now marks the player and current objective and shows approximate distance.
+
+These are newly authored procedural 3D assets and a readable blockout, not Rockstar's original art, exact map geometry, or a finished photorealistic recreation. The current mission logic is still the Prologue adaptation described above. No Android device visual test has yet confirmed the new lighting or touch layout. CI builds were triggered for commits 4c9cd16239b865451a0f481c6c36430797ecbc3a and 25f574cad48470046464b01fe6d6c18fba2e022b; do not treat them as successful until the corresponding workflow runs complete.
