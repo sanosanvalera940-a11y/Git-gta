@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(vodka_android_bridge LANGUAGES CXX)
+
+add_library(vodka_android_bridge SHARED vodka_android_bridge.cpp)
+target_compile_features(vodka_android_bridge PRIVATE cxx_std_17)
+target_compile_options(vodka_android_bridge PRIVATE -Wall -Wextra -Werror)
+find_library(android-lib android REQUIRED)
+find_library(log-lib log REQUIRED)
+find_library(vulkan-lib vulkan REQUIRED)
+target_link_libraries(vodka_android_bridge PRIVATE ${android-lib} ${log-lib} ${vulkan-lib})
