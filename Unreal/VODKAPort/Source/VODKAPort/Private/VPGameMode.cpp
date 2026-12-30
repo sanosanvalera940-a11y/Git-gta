@@ -1,14 +1,17 @@
 #include "VPGameMode.h"
 #include "VPPlayerCharacter.h"
+#include "VPPlayerController.h"
 #include "VPWorldBlockout.h"
+#include "VPMainMenuWidget.h"
 #include "GameFramework/PlayerStart.h"
 #include "GameFramework/PlayerController.h"
+#include "Blueprint/UserWidget.h"
 #include "Kismet/GameplayStatics.h"
 
 AVPGameMode::AVPGameMode()
 {
     DefaultPawnClass = AVPPlayerCharacter::StaticClass();
-    PlayerControllerClass = APlayerController::StaticClass();
+    PlayerControllerClass = AVPPlayerController::StaticClass();
 }
 
 AActor* AVPGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -19,7 +22,6 @@ AActor* AVPGameMode::ChoosePlayerStart_Implementation(AController* Player)
     }
 
     // The starter project intentionally has no binary .umap yet.
-    // Supply a deterministic spawn point until an authored level is added.
     if (GetWorld())
     {
         return GetWorld()->SpawnActor<APlayerStart>(
@@ -40,4 +42,20 @@ void AVPGameMode::BeginPlay()
             FVector::ZeroVector,
             FRotator::ZeroRotator);
     }
+}
+
+void AVPGameMode::PostLogin(APlayerController* NewPlayer)
+{
+    Super::PostLogin(NewPlayer);
+    if (!NewPlayer) return;
+
+    UVPMainMenuWidget* Menu = CreateWidget<UVPMainMenuWidget>(NewPlayer, UVPMainMenuWidget::StaticClass());
+    if (!Menu) return;
+
+    Menu->AddToViewport(100);
+    FInputModeUIOnly InputMode;
+    InputMode.SetWidgetToFocus(Menu->TakeWidget());
+    InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+    NewPlayer->SetInputMode(InputMode);
+    NewPlayer->SetShowMouseCursor(true);
 }
