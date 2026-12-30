@@ -109,6 +109,9 @@ func _play_prologue_cutscene() -> void:
 	# Original in-engine story introduction. It is intentionally separate
 	# from the user's MP4 launcher splash and plays before mission controls.
 	cutscene_active = true
+	mission_label.visible = false
+	hint_label.visible = false
+	stick.visible = false
 	move_touch = Vector2.ZERO
 	player.velocity = Vector3.ZERO
 	camera.current = true
@@ -120,7 +123,7 @@ func _play_prologue_cutscene() -> void:
 	add_child(cutscene_layer)
 
 	var shade := ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.0, 0.0)
+	shade.color = Color(0.0, 0.0, 0.0, 1.0)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cutscene_layer.add_child(shade)
@@ -189,6 +192,9 @@ func _play_prologue_cutscene() -> void:
 	if is_instance_valid(cutscene_layer):
 		cutscene_layer.queue_free()
 	cutscene_active = false
+	mission_label.visible = true
+	hint_label.visible = true
+	stick.visible = true
 	camera.position = Vector3(0, 2.25, 5.2)
 	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
 	_show_hint("Кат-сцена завершена. Подойди к сокамернице и нажми × / ВЗАИМОДЕЙСТВИЕ.")
