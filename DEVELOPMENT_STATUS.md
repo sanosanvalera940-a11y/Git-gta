@@ -24,6 +24,7 @@ Last updated: 2026-12-30
 - Runtime UMG main menu with Story Mode / Free Mode buttons.
 - GameInstance mission subsystem with ordered Prologue and Gone Fishing objective data.
 - Objective HUD widget that displays the current objective.
+- Runtime overlap triggers for both objective routes; entering the currently active checkpoint advances the mission state and updates the HUD.
 - SaveGame data container for mission ID, completed missions and player transform.
 - Android ARM64 settings and Mobile Forward baseline configuration.
 - Source-layout validation workflow and Python checker.
@@ -38,7 +39,7 @@ Last updated: 2026-12-30
 - Unreal Editor build or C++ compilation: not run; UE binaries/toolchain are not installed in this execution environment.
 - Android UE package/APK: not built.
 - Physical Android runtime test: not performed.
-- Prologue/Gone Fishing objective state data exists, but world triggers/interactions that complete objectives are not yet wired.
+- Prologue/Gone Fishing route checkpoints now advance objectives by overlap in a generic test district; this is not yet a faithful prison/Keys mission environment.
 - HUD/menu source has not been compiled or device-tested.
 - Custom touch HUD, production character meshes/rigs, animation, vehicles, NPC AI, police, Sequencer assets, world streaming, full campaign and Free Mode systems are incomplete.
 - No Rockstar source code or proprietary game assets are included.
