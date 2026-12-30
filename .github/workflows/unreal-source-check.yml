@@ -6,6 +6,7 @@ on:
     paths:
       - "Unreal/**"
       - "tools/validate_unreal_scaffold.py"
+      - "tools/validate_leonida_map.py"
       - ".github/workflows/unreal-source-check.yml"
   pull_request:
     paths:
