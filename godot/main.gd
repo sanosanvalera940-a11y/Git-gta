@@ -29,6 +29,10 @@ var accelerate_touch := false
 var car: CharacterBody3D
 var collect_button: Button
 var walk_phase := 0.0
+var cutscene_active := false
+var cutscene_layer: CanvasLayer
+var cutscene_subtitle: Label
+var cutscene_title: Label
 var objective_text := [
 	"Поговори хотя бы с одной сокамерницей.",
 	"Следуй за CO Wilson к кабинету консультанта.",
@@ -56,9 +60,12 @@ func _ready() -> void:
 	_create_hud()
 	_build_stage()
 	_update_hud()
+	call_deferred("_play_prologue_cutscene")
 
 func _process(delta: float) -> void:
 	if player == null:
+		return
+	if cutscene_active:
 		return
 	if Input.is_action_just_pressed("interact"):
 		if stage == 5 or stage == 6:
@@ -96,6 +103,95 @@ func _process(delta: float) -> void:
 		if to_player.length() > 1.2:
 			police.global_position += to_player.normalized() * delta * 2.25
 			police.look_at(Vector3(player.global_position.x, police.global_position.y, player.global_position.z), Vector3.UP)
+
+
+func _play_prologue_cutscene() -> void:
+	# Original in-engine story introduction. It is intentionally separate
+	# from the user's MP4 launcher splash and plays before mission controls.
+	cutscene_active = true
+	move_touch = Vector2.ZERO
+	player.velocity = Vector3.ZERO
+	camera.current = true
+	camera_pivot.rotation = Vector3(-0.12, 0.0, 0.0)
+	camera.position = Vector3(0.0, 2.8, 7.2)
+
+	cutscene_layer = CanvasLayer.new()
+	cutscene_layer.layer = 20
+	add_child(cutscene_layer)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.0, 0.0, 0.0)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cutscene_layer.add_child(shade)
+
+	var top_bar := ColorRect.new()
+	top_bar.color = Color.BLACK
+	top_bar.anchor_right = 1.0
+	top_bar.offset_bottom = 58.0
+	cutscene_layer.add_child(top_bar)
+
+	var bottom_bar := ColorRect.new()
+	bottom_bar.color = Color.BLACK
+	bottom_bar.anchor_top = 1.0
+	bottom_bar.anchor_right = 1.0
+	bottom_bar.offset_top = -112.0
+	cutscene_layer.add_child(bottom_bar)
+
+	cutscene_title = Label.new()
+	cutscene_title.text = "VODKA PORT 0.1  /  PROLOGUE"
+	cutscene_title.position = Vector2(30, 17)
+	cutscene_title.add_theme_font_size_override("font_size", 19)
+	cutscene_title.add_theme_color_override("font_color", Color(0.95, 0.42, 0.66))
+	cutscene_layer.add_child(cutscene_title)
+
+	cutscene_subtitle = Label.new()
+	cutscene_subtitle.anchor_left = 0.08
+	cutscene_subtitle.anchor_right = 0.84
+	cutscene_subtitle.anchor_top = 1.0
+	cutscene_subtitle.offset_top = -88.0
+	cutscene_subtitle.offset_bottom = -28.0
+	cutscene_subtitle.add_theme_font_size_override("font_size", 21)
+	cutscene_subtitle.add_theme_color_override("font_color", Color(1, 1, 1))
+	cutscene_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cutscene_layer.add_child(cutscene_subtitle)
+
+	var fade := create_tween()
+	fade.tween_property(shade, "color:a", 0.0, 1.0)
+	cutscene_subtitle.text = "HAMLET CORRECTIONAL. УТРО."
+	await get_tree().create_timer(2.4).timeout
+	if not is_instance_valid(cutscene_layer): return
+
+	cutscene_subtitle.text = "Люсия отбывает срок. За решёткой начинается её история."
+	var shot_one := create_tween()
+	shot_one.tween_property(camera_pivot, "rotation:y", -0.42, 2.8)
+	shot_one.parallel().tween_property(camera, "position", Vector3(-2.2, 2.35, 5.7), 2.8)
+	await get_tree().create_timer(2.8).timeout
+	if not is_instance_valid(cutscene_layer): return
+
+	cutscene_subtitle.text = "Каждый день здесь похож на предыдущий. Но сегодня всё изменится."
+	var shot_two := create_tween()
+	shot_two.tween_property(camera_pivot, "rotation:y", 0.38, 2.8)
+	shot_two.parallel().tween_property(camera, "position", Vector3(2.0, 2.15, 5.0), 2.8)
+	await get_tree().create_timer(2.8).timeout
+	if not is_instance_valid(cutscene_layer): return
+
+	cutscene_subtitle.text = "Охранник вызывает Люсию. Впереди — разговор, который вернёт её к прошлому."
+	var shot_three := create_tween()
+	shot_three.tween_property(camera_pivot, "rotation", Vector3(-0.18, 0.0, 0.0), 1.8)
+	shot_three.parallel().tween_property(camera, "position", Vector3(0.0, 2.45, 6.0), 1.8)
+	await get_tree().create_timer(2.2).timeout
+	if not is_instance_valid(cutscene_layer): return
+
+	cutscene_subtitle.text = "ПРОЛОГ"
+	cutscene_title.text = "LUCIA  /  HAMLET PRISON"
+	await get_tree().create_timer(1.4).timeout
+	if is_instance_valid(cutscene_layer):
+		cutscene_layer.queue_free()
+	cutscene_active = false
+	camera.position = Vector3(0, 2.25, 5.2)
+	camera_pivot.rotation = Vector3(-0.2, 0.0, 0.0)
+	_show_hint("Кат-сцена завершена. Подойди к сокамернице и нажми × / ВЗАИМОДЕЙСТВИЕ.")
 
 func _move_player(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
