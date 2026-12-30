@@ -9,7 +9,7 @@ public class VODKAPort : ModuleRules
         {
             "Core", "CoreUObject", "Engine", "InputCore",
             "EnhancedInput", "AIModule", "NavigationSystem",
-            "UMG", "Slate", "SlateCore"
+            "UMG", "Slate", "SlateCore", "ProceduralMeshComponent", "Json"
         });
         PrivateDependencyModuleNames.AddRange(new string[] { });
     }
