@@ -222,6 +222,7 @@ func _setup_world_environment() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color(0.62, 0.68, 0.78)
 	environment.ambient_light_energy = 0.85
+	environment.ambient_light_sky_contribution = 0.0
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_exposure = 1.15
 	environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
