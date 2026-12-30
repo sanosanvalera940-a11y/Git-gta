@@ -9,13 +9,15 @@ Updated: 2026-12-30
 - [x] Add runtime primitive district blockout and player start fallback.
 - [x] Add Story Mode / Free Mode UMG selection source.
 - [x] Add Prologue and Gone Fishing objective sequence data, HUD, and overlap checkpoint triggers (generic test route).
-- [x] Add save-game data structure.
+- [x] Add save-game data structure and save/load subsystem source.
+- [x] Add sprint, crouch, jump and aim-camera zoom input actions.
 - [x] Add research database and source/access log.
 - [x] Add structural CI validation workflow.
 
 ## Active priority order
 1. Compile UE C++ source using an installed Unreal Engine 5.9 build; fix all UHT/compiler errors.
-2. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
+2. Add save/load UI hooks and verify save restore in a compiled UE runtime.
+3. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
 3. Create a persistent boot map and replace primitive city blocks with original modular environment assets.
 4. Add custom UMG mobile controls (left stick, right camera drag, action buttons) and Bluetooth controller validation.
 5. Integrate the existing MP4 launch flow with a packaged UE runtime without breaking the current Godot fallback.
