@@ -74,6 +74,12 @@ if "BeginPrologue(PC)" not in menu_cpp or "StartMission(FName(TEXT(\"PROLOGUE\")
 if "IntroShotTwo" not in cinematic_cpp or "PrologueShotThree" not in cinematic_cpp:
     fail("Expected cinematic camera shot sequence is missing")
 
+mission_cpp = (project / "Source/VODKAPort/Private/VPMissionSubsystem.cpp").read_text(encoding="utf-8")
+if "SaveCurrentGame()" not in mission_cpp or "OnContinueClicked" not in menu_cpp:
+    fail("Objective autosave / Continue flow is missing")
+if "bAlwaysShowTouchInterface=True" not in input_ini:
+    fail("Android touch interface is not configured to remain visible")
+
 if 'AxisName="MoveForward"' not in input_ini or 'AxisName="Turn"' not in input_ini:
     fail("Basic movement/camera input mappings are missing")
 
