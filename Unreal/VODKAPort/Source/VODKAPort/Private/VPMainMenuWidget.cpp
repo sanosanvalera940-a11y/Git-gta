@@ -2,6 +2,8 @@
 #include "VPMissionSubsystem.h"
 #include "VPObjectiveHUDWidget.h"
 #include "VPCinematicDirector.h"
+#include "VPSaveSubsystem.h"
+#include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -57,6 +59,15 @@ void UVPMainMenuWidget::NativeConstruct()
     StorySlot->SetPadding(FMargin(0.0f, 22.0f, 0.0f, 0.0f));
     StoryButton->OnClicked.AddDynamic(this, &UVPMainMenuWidget::OnStoryModeClicked);
 
+    UButton* ContinueButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("ContinueButton"));
+    UTextBlock* ContinueLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("ContinueLabel"));
+    ContinueLabel->SetText(FText::FromString(TEXT("CONTINUE")));
+    ContinueButton->AddChild(ContinueLabel);
+    UVerticalBoxSlot* ContinueSlot = Menu->AddChildToVerticalBox(ContinueButton);
+    ContinueSlot->SetPadding(FMargin(0.0f, 10.0f, 0.0f, 0.0f));
+    ContinueButton->SetIsEnabled(UGameplayStatics::DoesSaveGameExist(TEXT("VODKA_PORT_SAVE"), 0));
+    ContinueButton->OnClicked.AddDynamic(this, &UVPMainMenuWidget::OnContinueClicked);
+
     UButton* FreeButton = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("FreeModeButton"));
     UTextBlock* FreeLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("FREE MODE"));
     FreeLabel->SetText(FText::FromString(TEXT("FREE MODE")));
@@ -74,6 +85,35 @@ void UVPMainMenuWidget::OnStoryModeClicked()
 void UVPMainMenuWidget::OnFreeModeClicked()
 {
     StartSelectedMode(true);
+}
+
+void UVPMainMenuWidget::OnContinueClicked()
+{
+    APlayerController* PC = GetOwningPlayer();
+    if (!PC) return;
+
+    if (UGameInstance* GI = GetGameInstance())
+    {
+        if (UVPSaveSubsystem* Save = GI->GetSubsystem<UVPSaveSubsystem>())
+        {
+            if (!Save->LoadCurrentGame()) return;
+        }
+        else
+        {
+            return;
+        }
+    }
+
+    RemoveFromParent();
+    PC->SetInputMode(FInputModeGameOnly());
+    PC->SetShowMouseCursor(false);
+    PC->SetIgnoreMoveInput(false);
+    PC->SetIgnoreLookInput(false);
+
+    if (UVPObjectiveHUDWidget* ObjectiveHUD = CreateWidget<UVPObjectiveHUDWidget>(PC, UVPObjectiveHUDWidget::StaticClass()))
+    {
+        ObjectiveHUD->AddToViewport(50);
+    }
 }
 
 void UVPMainMenuWidget::StartSelectedMode(bool bFreeMode)
