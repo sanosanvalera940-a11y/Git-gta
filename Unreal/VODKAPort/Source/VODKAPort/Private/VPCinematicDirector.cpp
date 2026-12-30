@@ -1,5 +1,7 @@
 #include "VPCinematicDirector.h"
 #include "VPCinematicSubtitleWidget.h"
+#include "VPGameMode.h"
+#include "Components/SceneComponent.h"
 #include "VPMissionSubsystem.h"
 #include "VPObjectiveHUDWidget.h"
 #include "Camera/CameraActor.h"
@@ -17,6 +19,8 @@
 AVPCinematicDirector::AVPCinematicDirector()
 {
     PrimaryActorTick.bCanEverTick = false;
+    SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("CinematicRoot"));
+    SetRootComponent(SceneRoot);
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Sphere(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -46,10 +50,8 @@ void AVPCinematicDirector::BeginIntro(APlayerController* InPlayer)
     if (SubtitleWidget) SubtitleWidget->AddToViewport(200);
 
     SetSubtitle(TEXT("VODKA PORT 0.1  —  LEONIDA"));
-    GetWorldTimerManager().SetTimerForNextTick([this]()
-    {
-        GetWorldTimerManager().SetTimer(FTimerHandle(), this, &AVPCinematicDirector::IntroShotTwo, 3.0f, false);
-    });
+    FTimerHandle ShotTwoTimer;
+    GetWorldTimerManager().SetTimer(ShotTwoTimer, this, &AVPCinematicDirector::IntroShotTwo, 3.0f, false);
     FTimerHandle ShotThreeTimer;
     GetWorldTimerManager().SetTimer(ShotThreeTimer, this, &AVPCinematicDirector::IntroShotThree, 6.0f, false);
     FTimerHandle FinishTimer;
@@ -116,14 +118,7 @@ void AVPCinematicDirector::AddSetPiece(const FVector& Location, const FVector& S
     if (!Part) return;
     Part->SetStaticMesh(Mesh);
     Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-    Part->SetupAttachment(GetRootComponent());
-    if (!GetRootComponent())
-    {
-        USceneComponent* Root = NewObject<USceneComponent>(this, TEXT("CinematicRoot"));
-        SetRootComponent(Root);
-        Root->RegisterComponent();
-        Part->SetupAttachment(Root);
-    }
+    Part->SetupAttachment(SceneRoot);
     AddInstanceComponent(Part);
     Part->RegisterComponent();
     Part->SetWorldLocation(GetActorLocation() + Location);
