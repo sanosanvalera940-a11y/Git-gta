@@ -118,10 +118,10 @@ private fun VodkaApp(onLaunchGame: (String) -> String) {
                     { status = onLaunchGame(gamePackage) },
                     {
                         try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.xbox.com/remoteplay")))
-                            status = "Открыт Xbox Remote Play. Войди в аккаунт и выбери свою консоль."
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.playstation.com/en-gb/remote-play.html/")))
+                            status = "Открыта страница PS Remote Play. Установи приложение и войди в аккаунт PSN."
                         } catch (error: Exception) {
-                            status = "Не удалось открыть Xbox Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
+                            status = "Не удалось открыть PS Remote Play: ${error.localizedMessage ?: "ошибка браузера"}"
                         }
                     })
             }
@@ -249,7 +249,7 @@ private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onP
         MenuButton("PLAY GTA VI", "Открыть оригинальную игру через Xbox Remote Play", onPlay, true)
         MenuButton("3D PROTOTYPE DEMO", "Самостоятельная тестовая сцена — не GTA VI", onDemo)
         MenuButton("PROLOGUE BLOCKOUT", "Ранняя независимая игровая адаптация — не оригинальная миссия", onMission)
-        MenuButton("REMOTE PLAY SETUP", "Повторно открыть подключение к Xbox", onRemotePlay)
+        MenuButton("PLAY GTA VI • PS5 REMOTE PLAY", "Открыть официальный PS Remote Play для Android", onRemotePlay)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
         Spacer(Modifier.height(18.dp))
