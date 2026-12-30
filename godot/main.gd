@@ -29,6 +29,9 @@ var accelerate_touch := false
 var car: CharacterBody3D
 var collect_button: Button
 var walk_phase := 0.0
+var radar_player: ColorRect
+var radar_goal: ColorRect
+var radar_label: Label
 var cutscene_active := false
 var cutscene_layer: CanvasLayer
 var cutscene_subtitle: Label
@@ -66,6 +69,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
+	_update_minimap()
 	if cutscene_active:
 		return
 	if Input.is_action_just_pressed("interact"):
@@ -714,6 +718,70 @@ func _build_coffee_shop_street() -> void:
 		_add_cylinder_visual("CafeTableLeg", Vector3(x, 0.35, -6.8), 0.07, 0.65, Color(0.12, 0.12, 0.12))
 		_add_cylinder_visual("CafeTable", Vector3(x, 0.72, -6.8), 0.62, 0.1, Color(0.23, 0.17, 0.13))
 	_add_area_light(Vector3(0, 4.0, -8.5), Color(1.0, 0.62, 0.36), 1.4, 15.0)
+
+
+func _create_minimap(root: Control) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "ViceCityRadar"
+	panel.position = Vector2(22, -178)
+	panel.size = Vector2(176, 142)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.075, 0.095, 0.88)
+	style.border_color = Color(0.32, 0.73, 0.78, 0.9)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	root.add_child(panel)
+	var radar := Control.new()
+	radar.custom_minimum_size = Vector2(170, 136)
+	panel.add_child(radar)
+	var grid := ColorRect.new()
+	grid.color = Color(0.13, 0.24, 0.27, 0.8)
+	grid.position = Vector2(8, 8)
+	grid.size = Vector2(154, 104)
+	radar.add_child(grid)
+	for x in [46.0, 84.0, 122.0]:
+		var line := ColorRect.new()
+		line.color = Color(0.28, 0.39, 0.4, 0.75)
+		line.position = Vector2(x, 8)
+		line.size = Vector2(1.0, 104)
+		radar.add_child(line)
+	for y in [42.0, 76.0]:
+		var line := ColorRect.new()
+		line.color = Color(0.28, 0.39, 0.4, 0.75)
+		line.position = Vector2(8, y)
+		line.size = Vector2(154, 1.0)
+		radar.add_child(line)
+	radar_goal = ColorRect.new()
+	radar_goal.color = Color(1.0, 0.72, 0.22)
+	radar_goal.size = Vector2(9, 9)
+	radar.add_child(radar_goal)
+	radar_player = ColorRect.new()
+	radar_player.color = Color(0.35, 0.9, 1.0)
+	radar_player.size = Vector2(9, 9)
+	radar.add_child(radar_player)
+	radar_label = Label.new()
+	radar_label.text = "N  /  ЦЕЛЬ"
+	radar_label.position = Vector2(9, 114)
+	radar_label.add_theme_font_size_override("font_size", 11)
+	radar_label.add_theme_color_override("font_color", Color(0.8, 0.91, 0.91))
+	radar.add_child(radar_label)
+
+func _update_minimap() -> void:
+	if not is_instance_valid(radar_player) or not is_instance_valid(radar_goal) or player == null:
+		return
+	var center := Vector2(85, 60)
+	var scale_factor := 3.2
+	var relative_player := Vector2(player.global_position.x, player.global_position.z)
+	var relative_goal := Vector2(goal.x, goal.z)
+	radar_player.position = center + Vector2(relative_player.x, relative_player.y) * scale_factor - radar_player.size * 0.5
+	radar_goal.position = center + Vector2(relative_goal.x, relative_goal.y) * scale_factor - radar_goal.size * 0.5
+	radar_player.position.x = clampf(radar_player.position.x, 10, 151)
+	radar_player.position.y = clampf(radar_player.position.y, 10, 99)
+	radar_goal.position.x = clampf(radar_goal.position.x, 10, 151)
+	radar_goal.position.y = clampf(radar_goal.position.y, 10, 99)
+	radar_label.text = "N ↑   •   " + str(int(player.global_position.distance_to(goal))) + " м ДО ЦЕЛИ"
 
 func _create_escape_car(position: Vector3) -> void:
 	car = CharacterBody3D.new()
