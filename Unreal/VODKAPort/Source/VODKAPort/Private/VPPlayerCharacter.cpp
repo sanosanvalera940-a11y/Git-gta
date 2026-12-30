@@ -19,7 +19,8 @@ AVPPlayerCharacter::AVPPlayerCharacter()
 
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
-    GetCharacterMovement()->MaxWalkSpeed = 420.0f;
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+    GetCharacterMovement()->bCanCrouch = true;
     GetCharacterMovement()->BrakingDecelerationWalking = 1800.0f;
 
     // Temporary visible mannequin assembled from engine primitives.
@@ -60,7 +61,7 @@ AVPPlayerCharacter::AVPPlayerCharacter()
 
     CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
     CameraBoom->SetupAttachment(RootComponent);
-    CameraBoom->TargetArmLength = 360.0f;
+    CameraBoom->TargetArmLength = DefaultCameraArmLength;
     CameraBoom->bUsePawnControlRotation = true;
     CameraBoom->bEnableCameraLag = true;
     CameraBoom->CameraLagSpeed = 10.0f;
@@ -85,6 +86,12 @@ void AVPPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &AVPPlayerCharacter::LookCamera);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ACharacter::Jump);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ACharacter::StopJumping);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &AVPPlayerCharacter::StartSprint);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &AVPPlayerCharacter::StopSprint);
+    PlayerInputComponent->BindAction(TEXT("Crouch"), IE_Pressed, this, &ACharacter::Crouch);
+    PlayerInputComponent->BindAction(TEXT("Crouch"), IE_Released, this, &ACharacter::UnCrouch);
+    PlayerInputComponent->BindAction(TEXT("Aim"), IE_Pressed, this, &AVPPlayerCharacter::StartAim);
+    PlayerInputComponent->BindAction(TEXT("Aim"), IE_Released, this, &AVPPlayerCharacter::StopAim);
 }
 
 void AVPPlayerCharacter::MoveForward(float Value)
@@ -109,4 +116,30 @@ void AVPPlayerCharacter::TurnCamera(float Value)
 void AVPPlayerCharacter::LookCamera(float Value)
 {
     AddControllerPitchInput(Value);
+}
+
+void AVPPlayerCharacter::StartSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
+}
+
+void AVPPlayerCharacter::StopSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
+}
+
+void AVPPlayerCharacter::StartAim()
+{
+    if (CameraBoom)
+    {
+        CameraBoom->TargetArmLength = 220.0f;
+    }
+}
+
+void AVPPlayerCharacter::StopAim()
+{
+    if (CameraBoom)
+    {
+        CameraBoom->TargetArmLength = DefaultCameraArmLength;
+    }
 }
