@@ -261,7 +261,7 @@ private fun HomePage(status: String, runtimeProbe: VodkaAndroidBridge.Probe, onP
         Spacer(Modifier.height(38.dp))
         MenuButton("PLAY GTA VI", "Открыть оригинальную игру через Xbox Remote Play", onPlay, true)
         MenuButton("3D PROTOTYPE DEMO", "Самостоятельная тестовая сцена — не GTA VI", onDemo)
-        MenuButton("PROLOGUE BLOCKOUT", "Ранняя независимая игровая адаптация — не оригинальная миссия", onMission)
+        MenuButton("PLAY STORY CAMPAIGN", "Игровой пролог и глава NEON RUN — независимая история VODKA PORT", onMission)
         MenuButton("PLAY GTA VI • PS5 REMOTE PLAY", "Запустить PS Remote Play или установить из Google Play", onRemotePlay)
         MenuButton("SETTINGS", "Настройки лаунчера и видео", onSettings)
         MenuButton("ABOUT", "Информация о проекте", onAbout)
