@@ -10,8 +10,9 @@ Updated: 2026-12-30
 6. The Story/Free menu selects a mode and mission ID, but Free Mode world systems are not implemented.
 7. Prologue/Gone Fishing objective sequences, HUD and generic overlap checkpoint triggers are implemented as source. The route is a graybox test circuit, not a faithful mission environment; dialogue, contextual interaction, combat, stealth and cutscenes remain incomplete.
 8. Custom touch control UI is not implemented; engine virtual joystick is only a temporary baseline.
-9. Save/load code exists but is not wired to menu buttons or tested in a compiled runtime.
-10. Vehicle physics, NPC AI, police behavior, animation blueprints, Sequencer scenes, streaming world and full campaign systems are incomplete.
+9. Intro and Lucia Prologue cinematics are now wired as timed camera/subtitle sequences with primitive placeholder characters; no authentic character model, facial animation, voice or physical-device test exists.
+10. Save/load code exists but is not wired to menu buttons or tested in a compiled runtime.
+11. Vehicle physics, NPC AI, police behavior, animation blueprints, Sequencer scenes, streaming world and full campaign systems are incomplete.
 11. The existing Godot prototype remains placeholder-quality and has not been replaced by a tested UE build.
 12. Full YouTube walkthrough playback was not available; research uses metadata and written guide cross-checks, with limitations recorded in Research/GTA_VI/video_review_log.md.
 13. UE 5.9 Android toolchain must be verified using the exact installed engine's Turnkey setup before packaging.
