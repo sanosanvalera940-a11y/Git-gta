@@ -73,3 +73,12 @@ A task is complete only with a source commit and, where applicable, a successful
 - The retained legacy objective blockout's overlap callback is now marked with UFUNCTION() so Unreal's dynamic delegate reflection can bind it. This is a source-level correction only; the UE compiler is still required to confirm it.
 - Static validation scripts were strengthened to check the district-derived spawn and overlap callback reflection declaration.
 - GitHub Actions confirmed the earlier Leonida dataset/map-wiring run succeeded. A newer validation run for these latest source fixes has not yet been confirmed.
+
+
+## Original-game access gate — 2026-12-30
+- Rockstar announced GTA VI released on 2026-11-19 for PlayStation 5 and Xbox Series X|S. Rockstar's current platform support article lists those console platforms only; it does not list Android or PC.
+- No Rockstar-published Android porting SDK, public game-engine source release, or public source/assets package granting redistribution or porting rights was identified in the official sources reviewed. This is a bounded public-source finding, not proof that private/licensed developer materials do not exist.
+- The repository has no Rockstar source code, engine binaries, original game assets, mission scripts, or official porting authorization. Its Godot and UE projects are separate source prototypes; they are not the original game engine.
+- Result: a genuine native Android port is BLOCKED pending explicit Rockstar/Take-Two authorization and access to the necessary source, build systems, platform SDKs and licensed assets. Do not represent the existing prototype as an original port.
+- The existing Kotlin + MP4 + Godot project is preserved. The UE source scaffold is not an official Rockstar engine port and remains uncompiled/unverified.
+- Full decision record: `ORIGINAL_GAME_ACCESS.md`; technical route: `PORTING_ROADMAP.md`.
