@@ -1,21 +1,16 @@
 # Android Porting Status
 
-| Component | Current evidence | Android status | Work required |
-|---|---|---|---|
-| Original GTA VI executable/runtime | Not present in project; archive not downloaded | Not portable from current materials | Authorized source/runtime required |
-| Vodka Continued Windows x64 client | Release metadata only | Not directly compatible with Android | ARM64 port, Android platform layer, graphics backend and dependencies; source access required |
-| Original game assets | Not present | Unknown | Authorized asset package and asset-pipeline documentation |
-| Godot prototype | Godot 4.8 project in repo | Android export supported and built | Device QA and optimization |
-| Kotlin launcher | Android app in repo | Android debug APK builds | Device QA |
-| Startup intro.mp4 | Bundled in Android resources per README/workflow | Integrated in APK build | Verify playback on physical devices |
-| Touch/gamepad input | Implemented in prototype source | Not fully device-verified | Touch mapping, Bluetooth and DualSense QA |
+| Component | Evidence | Status |
+|---|---|---|
+| Original GTA VI runtime | Not present in current repo; upstream ZIP not retrieved | Blocked |
+| Vodka Continued Windows x64 client | Release metadata only | Not Android-compatible as-is |
+| Original Rockstar assets | Not present in current repo | Unavailable |
+| Godot prototype | Godot 4.8 project | Android export succeeds in CI |
+| Kotlin launcher | Android app in repo | Combined debug APK builds |
+| intro.mp4 | Bundled resource checked by CI | Included in combined APK build |
+| Touch/gamepad input | Prototype source contains touch/gamepad actions | Real-device validation pending |
 
-## Verified build
+## Verified CI
+Workflow run 52714192554 completed successfully. Both `export-godot-aar` and `build` jobs succeeded. The build verified the intro MP4 and embedded AAR, then ran `gradle testDebugUnitTest assembleDebug` and uploaded artifact `vodka-port-debug-apk`.
 
-GitHub Actions run 52714192554 completed successfully. Both jobs succeeded:
-- export-godot-aar
-- build
-
-The build job verified the local MP4 and embedded AAR, then ran `gradle testDebugUnitTest assembleDebug` and uploaded `vodka-port-debug-apk`.
-
-This proves a debug APK was produced by CI. It does not prove original GTA VI was ported or that the APK was tested on a physical phone.
+This proves a debug APK was built, not that original GTA VI was ported or that gameplay has been tested on a physical phone.
