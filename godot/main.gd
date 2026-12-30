@@ -228,7 +228,7 @@ func _create_hud() -> void:
 	stick.position = Vector2(28, -190)
 	stick.size = Vector2(170, 170)
 	stick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
-	stick.vector_changed.connect(func(value: Vector2): move_touch = Vector2(value.x, value.y))
+	stick.connect("vector_changed", func(value: Vector2): move_touch = Vector2(value.x, value.y))
 	root.add_child(stick)
 
 	var buttons := VBoxContainer.new()
@@ -327,6 +327,7 @@ func _build_stage() -> void:
 			goal = Vector3(0, 0, -10)
 			player.position = Vector3(0, 0.1, 8)
 			police = _make_npc("PolicePursuit", Vector3(-5, 0, 7), Color(0.1, 0.25, 0.8))
+			level_root.add_child(police)
 			police_active = true
 		_:
 			goal = Vector3.ZERO
