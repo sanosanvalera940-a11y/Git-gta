@@ -35,6 +35,12 @@ private:
     TObjectPtr<UProceduralMeshComponent> RoadMesh;
 
     UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UProceduralMeshComponent> RailwayMesh;
+
+    UPROPERTY(VisibleAnywhere)
+    TObjectPtr<UProceduralMeshComponent> ShallowWaterMesh;
+
+    UPROPERTY(VisibleAnywhere)
     TObjectPtr<UStaticMeshComponent> OceanPlane;
 
     UPROPERTY()
@@ -43,6 +49,8 @@ private:
     bool LoadAndBuildVectorWorld();
     bool BuildLand(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
     void BuildMajorRoads(const TArray<TSharedPtr<FJsonValue>>& Roads, float MinX, float MinY, float MaxX, float MaxY);
+    void BuildRailways(const TArray<TSharedPtr<FJsonValue>>& Rails, float MinX, float MinY, float MaxX, float MaxY);
+    void BuildShallowWater(const TArray<TSharedPtr<FJsonValue>>& Polygons, float MinX, float MinY, float MaxX, float MaxY);
     void AddDistrictLabels(const TArray<TSharedPtr<FJsonValue>>& Districts, float MinX, float MinY, float MaxX, float MaxY);
     FVector MapToWorld(float MapX, float MapY, float MinX, float MinY, float MaxX, float MaxY, float Z) const;
 };
