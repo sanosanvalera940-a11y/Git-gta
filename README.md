@@ -1,44 +1,43 @@
 # VODKA PORT 0.1
 
-Independent Android launcher and original playable 2D mission adaptation inspired by the broad structure of an opening crime-game prologue. This project is not affiliated with Rockstar Games and does not contain GTA VI.
+Android launcher with an original, independently authored 3D mission adaptation inspired by the broad structure of the first GTA VI story mission. This project is not affiliated with Rockstar Games and does not contain Rockstar's proprietary assets or source code.
 
 ## Startup video
-The launcher plays the bundled local MP4 from `app/src/main/res/raw/intro.mp4` using Media3 ExoPlayer. It starts on black, preserves the video's aspect ratio, fades in/out and then opens the launcher menu. Playback does not require internet access.
 
-## First mission — playable adaptation
-Open **ПЕРВАЯ МИССИЯ** from the launcher. The current Android build contains an original top-down 2D mission sequence with:
-- prison cell interaction and a prison corridor objective;
-- an original pawn/loan-store robbery sequence (aim, threaten, collect);
-- a quick-time escape interaction;
-- a police-chase route and return-to-coffee-shop objective;
-- a scripted story ending and mission-complete state.
+The launcher plays the bundled local MP4 from app/src/main/res/raw/intro.mp4 using Media3 ExoPlayer. Startup is black → local 16:9 video → fade-out → launcher menu. Playback does not require an internet connection.
 
-Movement uses the on-screen directional pad. Use **L2** to aim, **УГРОЖАТЬ** to intimidate the cashier, **ВЗАИМОДЕЙСТВИЕ** to talk/collect/advance, and **□** for the quick-time sequence. Move close to the highlighted objective before using an action.
+## 3D Prologue adaptation
 
-This is a compact 2D playable adaptation, not a 3D recreation of GTA VI, its original map, character models, dialogue, animation, or proprietary mission assets. The mission logic and artwork in this repository are original.
+The Godot 4.8 project lives in the godot/ folder. It uses original procedural blockout geometry and placeholder NPCs, not GTA VI models, maps, textures, dialogue, or animations.
 
-## Controller test
-The separate **CONTROLLER TEST** screen checks the virtual DualSense-style buttons and analog sticks. It is an input demonstration, not a system-wide gamepad mapper. The mission currently uses its own touch directional controls.
+Implemented in the current source:
+- third-person 3D CharacterBody movement and follow camera;
+- left virtual movement stick and right-side touch camera look;
+- sprint, jump, focus/aim, contextual Square/Triangle/Cross actions;
+- Bluetooth/gamepad input actions for left stick, right stick, face buttons, L2 and R2 triggers;
+- prison cell and escort/counselor sequence;
+- original loan-store robbery, cash pickup and struggle QTE;
+- police pursuit through an alley, optional low-poly escape car, basic steering/throttle/brake;
+- return-to-coffee-shop segment and scripted arrest ending;
+- placeholder NPCs for the cellmate, guard, counselor, teller, police and Tommy.
+
+This is an early playable blockout, not a finished production-quality 3D game. The character is a capsule placeholder; environments are primitive meshes; dialogue, facial/body animation, detailed cinematics, audio, polished AI, and accurate vehicle physics are not complete. DualSense Bluetooth mapping and touch controls still need device testing.
+
+## Single-APK startup flow
+
+The Kotlin launcher plays intro.mp4. Its Play and First Mission actions open GodotGameActivity, which hosts the Godot project exported as an Android AAR inside the same app. The combined GitHub Actions workflow:
+1. exports the Godot project as an AAR;
+2. downloads that AAR into the Android app;
+3. builds the launcher and embedded 3D game into one debug APK.
+
+The AAR export and final combined APK must pass CI before the integrated build can be called verified. No physical-device gameplay test has been completed yet.
+
+## Research
+
+See godot/RESEARCH.md for mission identification, cross-checked objective order, PS5 controls, YouTube walkthrough references, source conflicts, and explicit limits on what footage could be reviewed. The identified first story mission is Prologue (Mission 01, Chapter 1); the next mission is Gone Fishing.
 
 ## Build
-GitHub Actions builds a debug APK on each push. Open **Actions** and download the `vodka-port-debug-apk` artifact from a successful run.
 
-Local requirements: Android SDK Platform 35, JDK 17, Gradle 8.9+. Run:
+Open GitHub Actions and download the vodka-port-debug-apk artifact from a successful Android APK workflow run.
 
-```bash
-gradle testDebugUnitTest assembleDebug --stacktrace
-```
-
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Important
-The Play action launches a separately installed compatible Android application by package name. It does not launch GTA VI. An official or technically compatible Android game build would be required to run the original GTA VI on Android.
-
-
-## Godot 3D mission work-in-progress
-
-A separate Godot 4.8 project is being developed in `godot/`. It contains an original third-person 3D scene foundation, generated placeholder geometry/NPCs, a touch movement stick, right-side camera look, sprint/interact/jump/context actions, and Android gamepad input mappings. The first implementation models the Prologue's broad playable beats with original resources.
-
-The Android build is now wired to export the Godot project as an AAR and embed it into the Kotlin launcher APK. The intended single-app flow is: local `intro.mp4` → launcher menu → Play → embedded `GodotGameActivity` running the 3D mission. CI must still confirm the AAR export and final APK build; no on-device playtest has been performed.
-
-Research notes and source limitations: [`godot/RESEARCH.md`](godot/RESEARCH.md).
+The combined build requires Godot 4.8 export templates, Android SDK 35/36, build-tools 36.1.0, NDK 29.0.14206865, CMake 3.22.1, JDK 17 and Gradle 8.9. The local Gradle build also needs the Godot project AAR in app/libs/godot/.
