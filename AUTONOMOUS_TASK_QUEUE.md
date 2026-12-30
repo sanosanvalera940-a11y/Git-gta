@@ -16,7 +16,7 @@ Updated: 2026-12-30
 
 ## Active priority order
 1. Compile UE C++ source using an installed Unreal Engine 5.9 build; fix all UHT/compiler errors.
-2. Verify autosave/Continue flow in a compiled UE runtime and add a safe checkpoint reset if a save is invalid.
+2. Add contextual prompt visibility and interaction range tests; verify touch/gamepad interaction and autosave in a compiled UE runtime.
 3. Replace cinematic blockout with rigged original Lucia/Jason models, facial/body animation, audio, lighting and authored camera tracks.
 4. Replace generic checkpoint route with mission-specific prison/Keys/loan-store environments and contextual interaction actors.
 3. Create a persistent boot map and replace primitive city blocks with original modular environment assets.
