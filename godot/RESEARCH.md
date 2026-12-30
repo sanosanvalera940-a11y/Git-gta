@@ -65,9 +65,9 @@ Relevant official docs:
 
 - Added a Godot 4.8 source project under `godot/` with generated 3D prison/store/street blockouts, a third-person CharacterBody3D, camera orbit input, virtual left stick, right-side touch camera look, sprint, jump, contextual interaction, and gamepad action mappings.
 - The Prologue flow is represented as eight scene states: prison cell, escort/counselor, robbery, cash pickup, struggle QTE, alley chase, coffee-shop return, and ending. The arrest is scripted on reaching the coffee-shop marker.
-- The existing Kotlin launcher remains responsible for playing the committed local `app/src/main/res/raw/intro.mp4`. Its Play action now opens `GodotGameActivity`, which hosts the Godot 4.8 project exported as an AAR inside the same Android application.
+- The existing Kotlin launcher remains responsible for playing the committed local `app/src/main/res/raw/intro.mp4`. Its Play and First Mission actions now open `GodotGameActivity`, which hosts the Godot 4.8 project exported as an AAR inside the same Android application.
 - The first Godot Android export attempt passed the project initialization/editor validation step but failed because Android SDK package `build-tools/36.1.0` was missing in the CI image. The workflow was updated to install Android platforms 35/36 and build-tools 36.1.0 before exporting.
-- The separate Godot APK export and combined AAR/APK export have not yet been confirmed successful. No Android device playtest has been performed. The current character/NPCs are capsule placeholders and the environments are blockout geometry, not production art or final animation.
+- The Godot 4.8 AAR export has now succeeded in GitHub Actions and the AAR artifact was inspected: it contains the exported project assets and scene data. The combined Kotlin+Godot APK build was still running at the last status check. No Android device playtest has been performed. The current character/NPCs are capsule placeholders and the environments are blockout geometry, not production art or final animation. The final coffee-shop trigger was moved outside the building collision volume after code inspection to keep the end objective reachable.
 
 
 ## Source discrepancy: police escape segment
