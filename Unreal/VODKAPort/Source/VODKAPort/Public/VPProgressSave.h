@@ -23,5 +23,8 @@ public:
     FRotator PlayerRotation = FRotator::ZeroRotator;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
+    int32 ActiveObjectiveIndex = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Save")
     int32 SaveVersion = 1;
 };
