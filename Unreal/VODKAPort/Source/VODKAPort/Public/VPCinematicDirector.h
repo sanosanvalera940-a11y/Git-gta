@@ -9,6 +9,7 @@ class AActor;
 class ACameraActor;
 class UVPCinematicSubtitleWidget;
 class UStaticMesh;
+class USceneComponent;
 
 UCLASS()
 class VODKAPORT_API AVPCinematicDirector : public AActor
@@ -32,6 +33,9 @@ private:
 
     UPROPERTY()
     TObjectPtr<UVPCinematicSubtitleWidget> SubtitleWidget;
+
+    UPROPERTY()
+    TObjectPtr<USceneComponent> SceneRoot;
 
     UPROPERTY()
     TObjectPtr<UStaticMesh> CubeMesh;
