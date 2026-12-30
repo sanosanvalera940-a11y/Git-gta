@@ -64,6 +64,10 @@ public:
     UFUNCTION(BlueprintPure, Category="VODKA|Progression")
     bool IsMissionComplete() const;
 
+    int32 GetActiveObjectiveIndex() const { return ActiveObjectiveIndex; }
+    const TArray<FName>& GetCompletedMissions() const { return CompletedMissions; }
+    void RestoreProgress(FName MissionId, const TArray<FName>& Completed, int32 ObjectiveIndex);
+
 private:
     UPROPERTY(VisibleAnywhere, Category="Progress")
     EVPGameMode SelectedMode = EVPGameMode::Story;
