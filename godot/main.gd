@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	if Input.is_action_just_pressed("interact"):
-		if stage == 5:
+		if stage == 5 or stage == 6:
 			_jump()
 		else:
 			_interact()
@@ -469,7 +469,7 @@ func _finish_prologue() -> void:
 func _advance_stage(message: String) -> void:
 	_show_hint(message)
 	await get_tree().create_timer(1.25).timeout
-	stage = mini(stage + 1, 6)
+	stage = mini(stage + 1, 7)
 	if stage == 4:
 		qte_count = 0
 	_build_stage()
