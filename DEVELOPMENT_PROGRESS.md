@@ -71,3 +71,12 @@ Last updated: 2026-12-30
 - Rockstar confirms GTA VI is available on PS5 and Xbox Series X|S and supports Remote Play on both console families. Official platform/support information: https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions.
 - Sony confirms PS Remote Play works on Android phones, supports on-screen controls, and requires a PS5/PS4 console plus the PS Remote Play app. Official guide: https://www.playstation.com/en-gb/remote-play.html/.
 
+
+
+## 2026-12-30 — PS Remote Play one-tap launch
+
+- The PS5 entry now first attempts to launch the installed official Android app package `com.playstation.remoteplay` directly.
+- If the app is not installed, the launcher opens its Google Play listing; if the Play Store URI cannot be handled, it falls back to the HTTPS Google Play listing.
+- This improves the Android launch path only. It does not add Rockstar mission files, bypass console ownership, or create a native GTA VI Android runtime. The user still needs a PS5 with GTA VI installed and a PlayStation account. Xbox Remote Play remains a separate supported path.
+- Code commit: `c9260bd7b7c7a5361411090c754d91f7d9e352cd`.
+- CI run `52738196536` had completed SDK package installation and was still importing the Godot project/installing the Android template at last inspection; no APK artifact was yet available. This run predates the direct-app-launch commit, so the latest source has not yet been build-verified.
